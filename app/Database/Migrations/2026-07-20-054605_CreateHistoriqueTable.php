@@ -42,6 +42,10 @@ class CreateHistoriqueTable extends Migration
                 'constraint' => '10',
                 'null'       => false,
             ],
+            'date' => [
+                'type'       => 'DATETIME',
+                'null'       => false,
+            ]
         ]);
         
         $this->forge->addKey('id', true);
