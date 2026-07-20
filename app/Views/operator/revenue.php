@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <title>Revenue Statistics — MoneyLink</title>
     <meta name="viewport" content="width=1440">
-    <link rel="stylesheet" href="<?= base_url('assets/css/style.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/css/styles.css') ?>">
 </head>
 
 <body>

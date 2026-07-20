@@ -23,7 +23,7 @@
           <input id="numero" class="input" placeholder="31 12 345 67" value="310000001">
         </div>
 
-        <span class="field-hint">Use the number linked to your mobile money account.</span>
+        <span class="field-hint">Use the number linked to your mobile money account. <a class="client-nav-links" style="color:blue; text-decoration: underline;" href="/operator/prefixes">Se connecter en tant qu'opérateur</a> </span>
 
         <div id="numero-error" class="field-error"></div>
       </div>
