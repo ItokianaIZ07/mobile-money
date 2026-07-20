@@ -8,6 +8,7 @@ CREATE TABLE bareme(
 CREATE TABLE compte(
     id INTEGER PRIMARY KEY,
     numero TEXT UNIQUE,
+    solde REAL
 );
 
 CREATE TABLE numeroPrefix(

@@ -40,14 +40,14 @@ function formatNumero($numero)
             <rect x="14" y="12" width="7" height="9" rx="1.5" />
             <rect x="3" y="16" width="7" height="5" rx="1.5" />
           </svg>Dashboard</a>
-        <a class="client-nav-link" href="deposit.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+          <a class="client-nav-link" href="withdrawal.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M19 12l-7 7-7-7" />
+            </svg>Withdrawal</a>
+          <a class="client-nav-link" href="/client/depot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2">
             <path d="M12 19V5M5 12l7-7 7 7" />
-          </svg>Deposit</a>
-        <a class="client-nav-link" href="withdrawal.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="2">
-            <path d="M12 5v14M19 12l-7 7-7-7" />
-          </svg>Withdrawal</a>
+          </svg>Depot</a>
         <a class="client-nav-link" href="transfer.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2">
             <path d="M17 3l4 4-4 4M21 7H9M7 21l-4-4 4-4M3 17h12" />

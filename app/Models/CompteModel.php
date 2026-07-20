@@ -8,5 +8,5 @@ class CompteModel extends Model
 {
     protected $table            = 'compte';
     protected $primaryKey       = 'id';
-    protected $allowedFields    = ['numero'];
+    protected $allowedFields    = ['numero', 'solde'];
 }

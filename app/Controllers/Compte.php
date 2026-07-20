@@ -55,4 +55,11 @@ class Compte extends BaseController
             "redirect" => "/client/"
         ]);
     }
+
+    public function getSolde($id){
+        $model = new CompteModel();
+        $compte = $model->select()->where("id", $id)->first();
+
+        return $compte["solde"];
+    }
 }
