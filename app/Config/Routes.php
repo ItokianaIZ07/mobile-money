@@ -5,11 +5,25 @@ use CodeIgniter\Router\RouteCollection;
 /**
  * @var RouteCollection $routes
  */
-$routes->group('/login', function ($routes) {
+$routes->group('/',function($routes){
     $routes->get("", "Login::index");
-    $routes->post("/log", "User::login");
+    $routes->post("/login", "Compte::login");
+    $routes->get("/suffix/list", "Prefix::list");
 });
 
+$routes->group("/client/", function($routes){
+    $routes->get("", "Compte::index");
+    $routes->get("logout", "Compte::logout");
+    $routes->get("historique", "Historique::index");
+    $routes->get("depot", "Depot::index");
+    $routes->post("depot", "Depot::depose");
+    $routes->get("retrait", "Retrait::index");
+    $routes->post("retrait/api-frais", "Retrait::frais");
+    $routes->post("retrait", "Retrait::retrait");
+    $routes->get("transfert", "Transfert::index");
+    $routes->post("transfert/api-frais", "Transfert::frais");
+    $routes->post("transfert", "Transfert::transfert");
+});
 $routes->group('operator', function ($routes) {
     $routes->get(
         'prefixes',
@@ -56,14 +70,4 @@ $routes->group('operator', function ($routes) {
         'RevenueController::index'
     );
 
-});
-
-$routes->group("/", function ($routes) {
-    $routes->get("", 'Accueil::index');
-    $routes->post('validate', "Caisse::createSession");
-});
-
-$routes->group("/achat", function ($routes) {
-    $routes->get('', "Achat::index");
-    $routes->post('cloture', "Achat::create");
 });

@@ -15,20 +15,6 @@ document.addEventListener('DOMContentLoaded', ()=>{
   });
 });
 
-function editPrefix(id,prefix){
-
-    document.getElementById('prefix-id').value=id;
-
-    document.querySelector('[name="prefix"]').value=prefix;
-
-
-    document.getElementById('prefix-form').action =
-        "/operator/prefixes/update/"+id;
-
-
-    openModal('modal-prefix');
-}
-
 /* ============================================================
    TOASTS
 ============================================================ */

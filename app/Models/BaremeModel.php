@@ -13,9 +13,34 @@ class BaremeModel extends Model
         'montant_min',
         'montant_max',
         'frais'
+        ];
+        protected $useTimestamps    = false;
+        protected $returnType       = 'array';
+    protected $validationRules = [
+        "montant_min" => "required|integer",
+        "montant_max" => "required|integer",
+        "frais" => "required|decimal",
+        "id_type_mouvement" => "required|integer"
     ];
-    protected $useTimestamps    = false;
-    protected $returnType       = 'array';
+    
+    protected $validationMessages = [
+        "montant_min" => [
+            "required" => "Le montant minimum est obligatoire.",
+            "integer" => "Le montant minimum doit être un entier."
+        ],
+        "montant_max" => [
+            "required" => "Le montant maximum est obligatoire.",
+            "integer" => "Le montant maximum doit être un entier."
+        ],
+        "frais" => [
+            "required" => "Le frais est obligatoire.",
+            "decimal" => "Le frais doit être un nombre."
+        ],
+        "id_type_mouvement" => [
+            "required" => "Le type de mouvement est obligatoire.",
+            "integer" => "Le type de mouvement est invalide."
+        ]
+    ];
 
     public function getFrais(int $typeMouvementId, float $montant): float
     {
@@ -27,3 +52,4 @@ class BaremeModel extends Model
         return $bareme['frais'] ?? 0.0;
     }
 }
+

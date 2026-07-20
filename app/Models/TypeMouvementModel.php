@@ -8,20 +8,21 @@ class TypeMouvementModel extends Model
 {
     protected $table = 'typeMouvement';
     protected $primaryKey = 'id';
+
+
+
     protected $allowedFields = [
         'type'
     ];
-    protected $useTimestamps = false;
-    protected $returnType       = 'array';
 
     protected $validationRules = [
-        'type' => 'required|min_length[3]'
+        'type' => 'required|max_length[255]'
     ];
 
     protected $validationMessages = [
         'type' => [
-            'required' => 'Le type du mouvement est obligatoire',
-            'min_length' => 'Minimum 3 caractères'
+            'required' => 'Le type de mouvement est obligatoire.',
+            'max_length' => 'Le type de mouvement ne doit pas dépasser 255 caractères.'
         ]
     ];
 }

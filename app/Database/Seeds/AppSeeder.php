@@ -16,7 +16,7 @@ class AppSeeder extends Seeder
 
         // 2. Seed typeMouvement
         $typeData = [
-            ['id' => 1, 'type' => 'dépot'],
+            ['id' => 1, 'type' => 'depot'],
             ['id' => 2, 'type' => 'retrait'],
             ['id' => 3, 'type' => 'transfert'],
         ];
@@ -47,46 +47,47 @@ class AppSeeder extends Seeder
         ];
         $this->db->table('bareme')->insertBatch($baremeData);
 
-        // 4. Seed compte avec SOLDE LOGIQUE calculé par les mouvements suivants
+
+        // 4. Seed compte (Soldes cohérents avec l'historique)
         $compteData = [
             ['id' => 1, 'numero' => '0310000001', 'solde' => 24600.0],
             ['id' => 2, 'numero' => '0310000002', 'solde' => 15000.0],
         ];
         $this->db->table('compte')->insertBatch($compteData);
 
-        // 5. Seed historique (4 transactions d'exemple liées à l'état des soldes)
+        // 5. Seed historique (4 transactions avec des dates distinctes)
         $historiqueData = [
             [
-                'montant' => 50000,
-                'idTypeMouvement' => 1, // dépôt
-                'idSource' => null,
-                'idDestinataire' => 1,
-                'type' => 'CREDIT',
-                'date' => date('Y-m-d H:i:s')
+                'montant'         => 50000,
+                'idTypeMouvement' => 1, // dépot
+                'idSource'        => null,
+                'idDestinataire'  => 1,
+                'type'            => 'CREDIT',
+                'date'            => '2026-07-20 08:00:00' // Premier mouvement : Dépôt le matin
             ],
             [
-                'montant' => 10000,
-                'idTypeMouvement' => 2, // retrait
-                'idSource' => 1,
-                'idDestinataire' => null,
-                'type' => 'DEBIT',
-                'date' => date('Y-m-d H:i:s')
+                'montant'         => 10000,
+                'idTypeMouvement' => 2, // retrait (frais : 200)
+                'idSource'        => 1,
+                'idDestinataire'  => null,
+                'type'            => 'DEBIT',
+                'date'            => '2026-07-20 10:15:00' // Deuxième mouvement : Retrait un peu plus tard
             ],
             [
-                'montant' => 15000,
-                'idTypeMouvement' => 3, // transfert sortant
-                'idSource' => 1,
-                'idDestinataire' => 2,
-                'type' => 'DEBIT',
-                'date' => date('Y-m-d H:i:s')
+                'montant'         => 15000,
+                'idTypeMouvement' => 3, // transfert sortant (frais : 200)
+                'idSource'        => 1,
+                'idDestinataire'  => 2,
+                'type'            => 'DEBIT',
+                'date'            => '2026-07-20 14:30:00' // Troisième mouvement : Transfert (Débit Émetteur)
             ],
             [
                 'montant' => 15000,
                 'idTypeMouvement' => 3, // transfert entrant
-                'idSource' => 1,
-                'idDestinataire' => 2,
-                'type' => 'CREDIT',
-                'date' => date('Y-m-d H:i:s')
+                'idSource'        => 1,
+                'idDestinataire'  => 2,
+                'type'            => 'CREDIT',
+                'date'            => '2026-07-20 14:30:00' // Même instant : Transfert (Crédit Récepteur)
             ],
         ];
         $this->db->table('historique')->insertBatch($historiqueData);
