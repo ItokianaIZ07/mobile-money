@@ -39,7 +39,7 @@
             stroke="currentColor" stroke-width="2">
             <path d="M17 3l4 4-4 4M21 7H9M7 21l-4-4 4-4M3 17h12" />
           </svg>Transfer</a>
-        <a class="client-nav-link" href="history.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+        <a class="client-nav-link" href="/client/transfert"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 3" />

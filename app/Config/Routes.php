@@ -14,6 +14,7 @@ $routes->group('/',function($routes){
 $routes->group("/client/", function($routes){
     $routes->get("", "Compte::index");
     $routes->get("logout", "Compte::logout");
+    $routes->get("historique", "Historique::index");
     $routes->get("depot", "Depot::index");
     $routes->post("depot", "Depot::depose");
     $routes->get("retrait", "Retrait::index");
