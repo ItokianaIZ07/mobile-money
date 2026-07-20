@@ -35,7 +35,7 @@
             <path d="M12 19V5M5 12l7-7 7 7" />
           </svg>
           Retrait
-        </a><a class="client-nav-link" href="transfer.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+        </a><a class="client-nav-link" href="/client/transfert"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2">
             <path d="M17 3l4 4-4 4M21 7H9M7 21l-4-4 4-4M3 17h12" />
           </svg>Transfer</a>

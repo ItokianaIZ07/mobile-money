@@ -18,4 +18,5 @@ $routes->group("/client/", function($routes){
     $routes->get("retrait", "Retrait::index");
     $routes->post("retrait/api-frais", "Retrait::frais");
     $routes->post("retrait", "Retrait::retrait");
+    $routes->get("transfert", "Transfert::index");
 });
