@@ -20,10 +20,10 @@ class HistoriqueModel extends Model
 
 
     protected $validationRules = [
-        'montant' => 'required|decimal',
+        'montant' => 'required|numeric',
         'idTypeMouvement' => 'permit_empty|integer',
         'idSource' => 'permit_empty|integer',
-        'idDestinataire' => 'permit_empty|integer',
+        'idDestinataire' => 'permit_empty',
         'type' => 'required|in_list[DEBIT,CREDIT]',
         'date' =>'required'
     ];
