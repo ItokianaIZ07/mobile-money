@@ -16,7 +16,7 @@ class AppSeeder extends Seeder
 
         // 2. Seed typeMouvement
         $typeData = [
-            ['id' => 1, 'type' => 'dépot'],
+            ['id' => 1, 'type' => 'depot'],
             ['id' => 2, 'type' => 'retrait'],
             ['id' => 3, 'type' => 'transfert'],
         ];
