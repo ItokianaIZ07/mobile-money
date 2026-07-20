@@ -1,854 +1,435 @@
-    /* =============================================
-       RESET & BASE
-    ============================================= */
-    *,
-    *::before,
-    *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-    }
-
-    html {
-        font-size: 14px;
-    }
-
-    body {
-        font-family: 'Inter', sans-serif;
-        background: #F0F4F2;
-        color: #1A2E25;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-    }
-
-    /* =============================================
-       COULEURS & VARIABLES
-       Principe IHM : cohérence visuelle, palette
-       sémantique, contraste suffisant (WCAG AA)
-    ============================================= */
-    :root {
-        --green-dark: #0D6B4E;
-        --green-main: #1D9E75;
-        --green-light: #D1F0E4;
-        --green-pale: #EBF8F2;
-        --amber: #C97B1A;
-        --amber-light: #FEF3DC;
-        --red: #C9342A;
-        --red-light: #FDECEA;
-        --gray-900: #1A2E25;
-        --gray-700: #3D5448;
-        --gray-500: #6B8A7A;
-        --gray-300: #B8CDBF;
-        --gray-100: #E8F0EB;
-        --white: #FFFFFF;
-        --surface: #F0F4F2;
-        --card: #FFFFFF;
-        --border: #D6E5DC;
-        --radius-sm: 6px;
-        --radius-md: 10px;
-        --radius-lg: 14px;
-        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
-        --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
-        --transition: 150ms ease;
-    }
-
-    /* =============================================
-       TOPBAR
-       Principe IHM : visibilité du système (état
-       caisse affiché en permanence), feedback clair
-    ============================================= */
-    .topbar {
-        background: var(--green-dark);
-        color: var(--white);
-        height: 52px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 24px;
-        position: sticky;
-        top: 0;
-        z-index: 100;
-        box-shadow: 0 2px 8px rgba(13, 107, 78, 0.3);
-    }
-
-    .topbar-brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 16px;
-        font-weight: 600;
-        letter-spacing: -0.2px;
-    }
-
-    .topbar-brand i {
-        font-size: 20px;
-    }
-
-    .topbar-status {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 13px;
-    }
-
-    .caisse-badge {
-        background: rgba(255, 255, 255, 0.15);
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        border-radius: 20px;
-        padding: 4px 14px;
-        font-size: 12px;
-        font-weight: 500;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .caisse-badge .dot {
-        width: 7px;
-        height: 7px;
-        background: #5DCAA5;
-        border-radius: 50%;
-        box-shadow: 0 0 0 2px rgba(93, 202, 165, 0.4);
-    }
-
-    .topbar-user {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12px;
-        opacity: 0.85;
-    }
-
-    .avatar {
-        width: 28px;
-        height: 28px;
-        background: rgba(255, 255, 255, 0.2);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    /* =============================================
-       LAYOUT PRINCIPAL
-    ============================================= */
-    .app-body {
-        display: flex;
-        flex: 1;
-    }
-
-    /* =============================================
-       SIDEBAR
-       Principe IHM : navigation claire, état actif
-       visible, icônes + libellés (double codage)
-    ============================================= */
-    .sidebar {
-        width: 200px;
-        background: var(--card);
-        border-right: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        padding: 16px 0;
-        gap: 2px;
-    }
-
-    .sidebar-section-label {
-        font-size: 10px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.8px;
-        color: var(--gray-500);
-        padding: 12px 16px 6px;
-    }
-
-    .sidebar a {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 10px 16px;
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--gray-700);
-        text-decoration: none;
-        border-left: 3px solid transparent;
-        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-        margin: 0 8px 0 0;
-        transition: background var(--transition), color var(--transition);
-    }
-
-    .sidebar a:hover {
-        background: var(--green-pale);
-        color: var(--green-dark);
-    }
-
-    .sidebar a.active {
-        background: var(--green-pale);
-        color: var(--green-dark);
-        border-left-color: var(--green-main);
-    }
-
-    .sidebar a i {
-        font-size: 17px;
-    }
-
-    .sidebar-divider {
-        height: 1px;
-        background: var(--border);
-        margin: 10px 16px;
-    }
-
-    .sidebar-bottom {
-        margin-top: auto;
-    }
-
-    /* =============================================
-       CONTENU PRINCIPAL
-    ============================================= */
-    .main-content {
-        flex: 1;
-        padding: 24px;
-        overflow-y: auto;
-    }
-
-    .page-header {
-        margin-bottom: 20px;
-    }
-
-    .page-header h1 {
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--gray-900);
-    }
-
-    .page-header p {
-        font-size: 12px;
-        color: var(--gray-500);
-        margin-top: 2px;
-    }
-
-    /* =============================================
-       CARTES
-       Principe IHM : regroupement par proximité,
-       séparation visuelle des zones d'action
-    ============================================= */
-    .card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        padding: 20px;
-        margin-bottom: 16px;
-        box-shadow: var(--shadow-sm);
-    }
-
-    .card-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 16px;
-        padding-bottom: 12px;
-        border-bottom: 1px solid var(--gray-100);
-    }
-
-    .card-title {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--gray-700);
-        display: flex;
-        align-items: center;
-        gap: 7px;
-    }
-
-    .card-title i {
-        font-size: 16px;
-        color: var(--green-main);
-    }
-
-    /* =============================================
-       FORMULAIRES
-       Principe IHM : labels visibles au-dessus,
-       champs avec placeholder, feedback au focus,
-       affordance claire des contrôles interactifs
-    ============================================= */
-    .form-grid {
-        display: grid;
-        gap: 14px;
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .form-group {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-    }
-
-    .form-group.full {
-        grid-column: 1 / -1;
-    }
-
-    label {
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--gray-700);
-    }
-
-    .required::after {
-        content: ' *';
-        color: var(--red);
-    }
-
-    input[type="text"],
-    input[type="number"],
-    input[type="password"],
-    input[type="email"],
-    select {
-        height: 38px;
-        padding: 0 12px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        font-size: 13px;
-        font-family: inherit;
-        color: var(--gray-900);
-        background: var(--white);
-        transition: border-color var(--transition), box-shadow var(--transition);
-        outline: none;
-        width: 100%;
-    }
-
-    input:hover,
-    select:hover {
-        border-color: var(--gray-300);
-    }
-
-    input:focus,
-    select:focus {
-        border-color: var(--green-main);
-        box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.12);
-    }
-
-    .input-hint {
-        font-size: 11px;
-        color: var(--gray-500);
-        margin-top: 2px;
-    }
-
-    .input-error {
-        border-color: var(--red) !important;
-    }
-
-    .error-msg {
-        font-size: 11px;
-        color: var(--red);
-        margin-top: 2px;
-    }
-
-    .form-actions {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 8px;
-        margin-top: 4px;
-    }
-
-    /* =============================================
-       BOUTONS
-       Principe IHM : libellé d'action explicite,
-       hiérarchie visuelle (primaire/secondaire),
-       état hover/active/disabled perceptible
-    ============================================= */
-    .btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 0 16px;
-        height: 36px;
-        border-radius: var(--radius-sm);
-        font-size: 13px;
-        font-weight: 500;
-        font-family: inherit;
-        cursor: pointer;
-        border: 1px solid transparent;
-        transition: all var(--transition);
-        text-decoration: none;
-    }
-
-    .btn i {
-        font-size: 16px;
-    }
-
-    .btn-primary {
-        background: var(--green-main);
-        color: var(--white);
-        border-color: var(--green-main);
-    }
-
-    .btn-primary:hover {
-        background: var(--green-dark);
-        border-color: var(--green-dark);
-    }
-
-    .btn-primary:active {
-        transform: scale(0.98);
-    }
-
-    .btn-secondary {
-        background: var(--white);
-        color: var(--gray-700);
-        border-color: var(--border);
-    }
-
-    .btn-secondary:hover {
-        background: var(--gray-100);
-    }
-
-    .btn-danger {
-        background: var(--red);
-        color: var(--white);
-        border-color: var(--red);
-    }
-
-    .btn-danger:hover {
-        background: #a82b22;
-    }
-
-    .btn-warning {
-        background: var(--amber-light);
-        color: var(--amber);
-        border-color: #f0c87a;
-    }
-
-    .btn-warning:hover {
-        background: #fde8b0;
-    }
-
-    .btn:disabled,
-    .btn[disabled] {
-        opacity: 0.45;
-        cursor: not-allowed;
-        pointer-events: none;
-    }
-
-    .btn-lg {
-        height: 42px;
-        font-size: 14px;
-        padding: 0 24px;
-    }
-
-    .btn-full {
-        width: 100%;
-        justify-content: center;
-    }
-
-    /* =============================================
-       TABLEAUX
-       Principe IHM : en-têtes distinctifs,
-       lignes alternées pour la lisibilité (striping),
-       alignement numérique à droite
-    ============================================= */
-    .table-wrapper {
-        overflow-x: auto;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-    }
-
-    thead th {
-        background: var(--green-pale);
-        color: var(--green-dark);
-        font-weight: 600;
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 10px 12px;
-        text-align: left;
-        border-bottom: 2px solid var(--green-light);
-    }
-
-    thead th.num {
-        text-align: right;
-    }
-
-    tbody tr {
-        border-bottom: 1px solid var(--gray-100);
-        transition: background var(--transition);
-    }
-
-    tbody tr:last-child {
-        border-bottom: none;
-    }
-
-    tbody tr:hover {
-        background: var(--green-pale);
-    }
-
-    tbody td {
-        padding: 10px 12px;
-        color: var(--gray-700);
-    }
-
-    tbody td.num {
-        text-align: right;
-        font-variant-numeric: tabular-nums;
-    }
-
-    tfoot td {
-        padding: 10px 12px;
-        background: var(--green-light);
-        font-weight: 600;
-        color: var(--green-dark);
-        border-top: 2px solid var(--green-main);
-    }
-
-    tfoot td.num {
-        text-align: right;
-        font-size: 15px;
-    }
-
-    /* =============================================
-       BADGES / STATUTS
-       Principe IHM : double codage couleur + texte
-    ============================================= */
-    .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        font-size: 11px;
-        font-weight: 500;
-        padding: 3px 9px;
-        border-radius: 20px;
-    }
-
-    .badge-green {
-        background: var(--green-light);
-        color: var(--green-dark);
-    }
-
-    .badge-amber {
-        background: var(--amber-light);
-        color: var(--amber);
-    }
-
-    .badge-red {
-        background: var(--red-light);
-        color: var(--red);
-    }
-
-    .badge i {
-        font-size: 12px;
-    }
-
-    /* =============================================
-       ALERTES / FEEDBACK
-       Principe IHM : feedback immédiat et explicite
-    ============================================= */
-    .alert {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 12px 14px;
-        border-radius: var(--radius-md);
-        font-size: 13px;
-        margin-bottom: 14px;
-    }
-
-    .alert i {
-        font-size: 17px;
-        margin-top: 1px;
-        flex-shrink: 0;
-    }
-
-    .alert-success {
-        background: var(--green-light);
-        color: var(--green-dark);
-    }
-
-    .alert-warning {
-        background: var(--amber-light);
-        color: var(--amber);
-    }
-
-    .alert-error {
-        background: var(--red-light);
-        color: var(--red);
-    }
-
-    /* =============================================
-       SCREENS (navigation par onglets)
-    ============================================= */
-
-    .screen.active {
-        display: block;
-    }
-
-    /* =============================================
-       ÉCRAN LOGIN
-       Principe IHM : focus d'entrée clair, libellés
-       persistants, hiérarchie visuelle centrée
-    ============================================= */
-    .login-wrapper {
-        min-height: calc(100vh - 52px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--surface);
-    }
-
-    .login-card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        padding: 36px 32px;
-        width: 100%;
-        max-width: 360px;
-        box-shadow: var(--shadow-md);
-    }
-
-    .login-logo {
-        text-align: center;
-        margin-bottom: 24px;
-    }
-
-    .login-logo .icon-wrap {
-        width: 54px;
-        height: 54px;
-        background: var(--green-pale);
-        border-radius: 14px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 26px;
-        color: var(--green-main);
-        margin-bottom: 12px;
-    }
-
-    .login-logo h2 {
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--gray-900);
-    }
-
-    .login-logo p {
-        font-size: 12px;
-        color: var(--gray-500);
-        margin-top: 2px;
-    }
-
-    .login-form .form-group {
-        margin-bottom: 14px;
-    }
-
-    /* =============================================
-       ÉCRAN CHOIX CAISSE
-    ============================================= */
-    .caisse-select-wrap {
-        min-height: calc(100vh - 52px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--surface);
-    }
-
-    .caisse-select-card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        padding: 36px 32px;
-        width: 100%;
-        max-width: 400px;
-        box-shadow: var(--shadow-md);
-    }
-
-    .caisse-select-card h2 {
-        font-size: 16px;
-        font-weight: 600;
-        margin-bottom: 4px;
-    }
-
-    .caisse-select-card p {
-        font-size: 12px;
-        color: var(--gray-500);
-        margin-bottom: 20px;
-    }
-
-    .caisse-options {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        margin-bottom: 20px;
-    }
-
-    .caisse-option {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px 16px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
-        cursor: pointer;
-        transition: all var(--transition);
-    }
-
-    .caisse-option:hover {
-        border-color: var(--green-main);
-        background: var(--green-pale);
-    }
-
-    .caisse-option.selected {
-        border-color: var(--green-main);
-        background: var(--green-pale);
-    }
-
-    .caisse-option .co-icon {
-        width: 38px;
-        height: 38px;
-        background: var(--green-light);
-        border-radius: var(--radius-sm);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--green-dark);
-        font-size: 18px;
-    }
-
-    .caisse-option .co-info strong {
-        display: block;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .caisse-option .co-info span {
-        font-size: 12px;
-        color: var(--gray-500);
-    }
-
-    .caisse-option .co-check {
-        margin-left: auto;
-        width: 20px;
-        height: 20px;
-        border: 1.5px solid var(--border);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--green-main);
-        font-size: 12px;
-    }
-
-    .caisse-option.selected .co-check {
-        background: var(--green-main);
-        border-color: var(--green-main);
-        color: #fff;
-    }
-
-    /* =============================================
-       MÉTRIQUES RÉSUMÉ
-    ============================================= */
-    .metrics {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-        margin-bottom: 16px;
-    }
-
-    .metric-card {
-        background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-md);
-        padding: 14px 16px;
-    }
-
-    .metric-label {
-        font-size: 11px;
-        font-weight: 500;
-        color: var(--gray-500);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .metric-value {
-        font-size: 22px;
-        font-weight: 600;
-        color: var(--gray-900);
-        margin-top: 4px;
-    }
-
-    .metric-value span {
-        font-size: 12px;
-        font-weight: 400;
-        color: var(--gray-500);
-        margin-left: 2px;
-    }
-
-    /* =============================================
-       ZONE TOTAL TICKET
-    ============================================= */
-    .ticket-total {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: var(--green-dark);
-        color: #fff;
-        padding: 14px 20px;
-        border-radius: var(--radius-md);
-        margin-top: 14px;
-    }
-
-    .ticket-total .label {
-        font-size: 12px;
-        opacity: 0.8;
-    }
-
-    .ticket-total .amount {
-        font-size: 20px;
-        font-weight: 600;
-    }
-
-    /* =============================================
-       PIED DE PAGE
-    ============================================= */
-    footer {
-        text-align: center;
-        font-size: 11px;
-        color: var(--gray-500);
-        padding: 12px;
-        border-top: 1px solid var(--border);
-        background: var(--card);
-    }
-
-    /* =============================================
-       ACCESSIBILITÉ
-       Principe IHM : indicateur de focus visible
-    ============================================= */
-    :focus-visible {
-        outline: 2px solid var(--green-main);
-        outline-offset: 2px;
-    }
-
-    .sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        border: 0;
-    }
-
-    /* =============================================
-       RESPONSIVE
-    ============================================= */
-    @media (max-width: 720px) {
-        .form-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .metrics {
-            grid-template-columns: 1fr;
-        }
-    }
+/* ============================================================
+   0. RESET
+============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;}
+body{
+  font-family:'Inter','Roboto',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  color:var(--gray-800);
+  background:var(--gray-100);
+  min-width:1366px;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;}
+input,select{font-family:inherit;}
+a{text-decoration:none;color:inherit;}
+ul{list-style:none;}
+table{border-collapse:collapse;width:100%;}
+img{display:block;max-width:100%;}
+::selection{background:var(--primary-light);}
+
+/* ============================================================
+   1. DESIGN TOKENS
+============================================================ */
+:root{
+  /* Brand */
+  --primary:#2563EB;
+  --primary-dark:#1D4ED8;
+  --primary-darker:#1E3A8A;
+  --primary-light:#DBEAFE;
+  --primary-lighter:#EFF6FF;
+
+  --secondary:#16A34A;
+  --secondary-dark:#15803D;
+  --secondary-light:#DCFCE7;
+  --secondary-lighter:#F0FDF4;
+
+  --danger:#DC2626;
+  --danger-light:#FEE2E2;
+  --warning:#D97706;
+  --warning-light:#FEF3C7;
+
+  /* Neutrals */
+  --white:#FFFFFF;
+  --gray-50:#F8FAFC;
+  --gray-100:#F1F5F9;
+  --gray-200:#E2E8F0;
+  --gray-300:#CBD5E1;
+  --gray-400:#94A3B8;
+  --gray-500:#64748B;
+  --gray-600:#475569;
+  --gray-700:#334155;
+  --gray-800:#1E293B;
+  --gray-900:#0F172A;
+
+  /* Spacing — 8px grid */
+  --sp-1:4px;
+  --sp-2:8px;
+  --sp-3:12px;
+  --sp-4:16px;
+  --sp-5:20px;
+  --sp-6:24px;
+  --sp-8:32px;
+  --sp-10:40px;
+  --sp-12:48px;
+  --sp-16:64px;
+
+  /* Radius */
+  --radius-sm:6px;
+  --radius-md:8px;
+  --radius-lg:12px;
+
+  /* Shadow */
+  --shadow-sm:0 1px 2px rgba(15,23,42,0.06);
+  --shadow-md:0 2px 8px rgba(15,23,42,0.08);
+  --shadow-lg:0 12px 32px rgba(15,23,42,0.16);
+
+  /* Type scale */
+  --fs-page-title:26px;
+  --fs-section-title:18px;
+  --fs-card-title:15px;
+  --fs-body:14px;
+  --fs-table:14px;
+  --fs-label:12px;
+  --fs-display:32px;
+}
+
+/* ============================================================
+   2. TYPOGRAPHY
+============================================================ */
+.page-title{font-size:var(--fs-page-title);font-weight:700;color:var(--gray-900);line-height:1.3;}
+.section-title{font-size:var(--fs-section-title);font-weight:600;color:var(--gray-900);}
+.card-title{font-size:var(--fs-card-title);font-weight:600;color:var(--gray-800);}
+.body-text{font-size:var(--fs-body);color:var(--gray-700);line-height:1.55;}
+.label-text{font-size:var(--fs-label);font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em;}
+.muted{color:var(--gray-500);}
+.small{font-size:13px;}
+
+/* ============================================================
+   3. PROTOTYPE SWITCHER (demo harness — not part of product UI)
+============================================================ */
+.proto-bar{
+  height:40px;background:var(--gray-900);color:var(--gray-300);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--sp-6);font-size:12px;position:sticky;top:0;z-index:500;
+}
+.proto-bar .proto-label{letter-spacing:.06em;text-transform:uppercase;color:var(--gray-500);font-weight:600;}
+.proto-tabs{display:flex;gap:var(--sp-2);}
+.proto-tabs button{
+  background:transparent;border:1px solid var(--gray-700);color:var(--gray-300);
+  padding:6px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;
+  transition:background .15s,color .15s;
+}
+.proto-tabs button.active{background:var(--primary);border-color:var(--primary);color:var(--white);}
+.proto-tabs button:hover:not(.active){background:var(--gray-800);}
+
+/* ============================================================
+   4. BUTTONS
+============================================================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);
+  height:40px;padding:0 var(--sp-5);border-radius:var(--radius-md);
+  font-size:14px;font-weight:600;border:1px solid transparent;
+  transition:background .15s ease,border-color .15s ease,color .15s ease;
+  white-space:nowrap;
+}
+.btn:focus-visible{outline:2px solid var(--primary-dark);outline-offset:2px;}
+.btn-sm{height:32px;padding:0 var(--sp-4);font-size:13px;}
+.btn-lg{height:48px;padding:0 var(--sp-6);font-size:15px;}
+.btn-block{width:100%;}
+
+.btn-primary{background:var(--primary);color:var(--white);}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-secondary{background:var(--secondary);color:var(--white);}
+.btn-secondary:hover{background:var(--secondary-dark);}
+.btn-outline{background:var(--white);color:var(--gray-700);border-color:var(--gray-300);}
+.btn-outline:hover{background:var(--gray-50);border-color:var(--gray-400);}
+.btn-ghost{background:transparent;color:var(--gray-600);}
+.btn-ghost:hover{background:var(--gray-100);}
+.btn-danger{background:var(--danger);color:var(--white);}
+.btn-danger:hover{background:#B91C1C;}
+.btn-danger-outline{background:var(--white);color:var(--danger);border-color:#FCA5A5;}
+.btn-danger-outline:hover{background:var(--danger-light);}
+.btn-icon{width:40px;height:40px;padding:0;background:var(--white);border-color:var(--gray-300);color:var(--gray-600);}
+.btn-icon:hover{background:var(--gray-50);}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+/* ============================================================
+   5. FORM INPUTS
+============================================================ */
+.field{display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:var(--sp-5);}
+.field-inline{display:flex;gap:var(--sp-4);}
+.field-inline .field{flex:1;}
+label.field-label{font-size:13px;font-weight:600;color:var(--gray-700);}
+.field-hint{font-size:12px;color:var(--gray-500);}
+.field-error{font-size:12px;color:var(--danger);font-weight:500;}
+
+.input,.select{
+  height:44px;padding:0 var(--sp-4);border:1px solid var(--gray-300);border-radius:var(--radius-md);
+  font-size:14px;color:var(--gray-900);background:var(--white);width:100%;
+  transition:border-color .15s,box-shadow .15s;
+}
+.input::placeholder{color:var(--gray-400);}
+.input:focus,.select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light);}
+.input.has-error{border-color:var(--danger);}
+.input.has-error:focus{box-shadow:0 0 0 3px var(--danger-light);}
+.input-prefix-wrap{position:relative;}
+.input-prefix-wrap .prefix-slug{
+  position:absolute;left:var(--sp-4);top:50%;transform:translateY(-50%);
+  color:var(--gray-500);font-size:14px;font-weight:600;
+}
+.input-prefix-wrap .input{padding-left:52px;}
+.input-suffix-wrap{position:relative;}
+.input-suffix-wrap .suffix{position:absolute;right:var(--sp-4);top:50%;transform:translateY(-50%);color:var(--gray-500);font-size:14px;font-weight:600;}
+
+.select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' stroke='%2364748B' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+
+.checkbox-row{display:flex;align-items:center;gap:var(--sp-2);font-size:14px;color:var(--gray-700);}
+.checkbox-row input{width:16px;height:16px;accent-color:var(--primary);}
+
+/* ============================================================
+   6. CARDS
+============================================================ */
+.card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);}
+.card-pad{padding:var(--sp-6);}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-5) var(--sp-6);border-bottom:1px solid var(--gray-200);}
+.card-body{padding:var(--sp-6);}
+
+/* KPI card */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-5);}
+.kpi-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--sp-5);box-shadow:var(--shadow-sm);}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-4);}
+.kpi-icon{width:36px;height:36px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;}
+.kpi-value{font-size:24px;font-weight:700;color:var(--gray-900);line-height:1.2;}
+.kpi-label{font-size:13px;color:var(--gray-500);margin-top:2px;}
+.kpi-delta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;margin-top:var(--sp-3);}
+.kpi-delta.up{color:var(--secondary-dark);}
+.kpi-delta.down{color:var(--danger);}
+
+/* ============================================================
+   7. TABLES
+============================================================ */
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-5) var(--sp-6);gap:var(--sp-4);border-bottom:1px solid var(--gray-200);flex-wrap:wrap;}
+.table-toolbar .toolbar-left{display:flex;align-items:center;gap:var(--sp-3);flex:1;}
+.table-toolbar .toolbar-right{display:flex;align-items:center;gap:var(--sp-3);}
+
+.data-table thead th{
+  text-align:left;font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.03em;
+  padding:var(--sp-3) var(--sp-6);background:var(--gray-50);border-bottom:1px solid var(--gray-200);white-space:nowrap;
+}
+.data-table tbody td{padding:var(--sp-4) var(--sp-6);font-size:14px;color:var(--gray-800);border-bottom:1px solid var(--gray-100);}
+.data-table tbody tr:hover{background:var(--gray-50);}
+.data-table tbody tr:last-child td{border-bottom:none;}
+.data-table .cell-strong{font-weight:600;color:var(--gray-900);}
+.data-table .cell-muted{color:var(--gray-500);}
+.row-actions{display:flex;gap:var(--sp-2);justify-content:flex-end;}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;}
+.badge-dot{width:6px;height:6px;border-radius:50%;}
+.badge-success{background:var(--secondary-lighter);color:var(--secondary-dark);}
+.badge-success .badge-dot{background:var(--secondary);}
+.badge-danger{background:var(--danger-light);color:#991B1B;}
+.badge-danger .badge-dot{background:var(--danger);}
+.badge-warning{background:var(--warning-light);color:#92400E;}
+.badge-warning .badge-dot{background:var(--warning);}
+.badge-neutral{background:var(--gray-100);color:var(--gray-600);}
+.badge-neutral .badge-dot{background:var(--gray-400);}
+.badge-primary{background:var(--primary-lighter);color:var(--primary-dark);}
+.badge-primary .badge-dot{background:var(--primary);}
+
+/* Pagination */
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-5) var(--sp-6);border-top:1px solid var(--gray-200);}
+.pagination .page-info{font-size:13px;color:var(--gray-500);}
+.page-nav{display:flex;gap:var(--sp-2);}
+.page-btn{width:32px;height:32px;border:1px solid var(--gray-300);background:var(--white);border-radius:var(--radius-sm);font-size:13px;color:var(--gray-600);display:flex;align-items:center;justify-content:center;}
+.page-btn.active{background:var(--primary);border-color:var(--primary);color:var(--white);font-weight:600;}
+.page-btn:hover:not(.active){background:var(--gray-50);}
+.page-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+/* Search bar */
+.search-bar{position:relative;min-width:280px;}
+.search-bar input{padding-left:40px;}
+.search-bar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);}
+
+/* ============================================================
+   8. OPERATOR SHELL — sidebar + header + breadcrumb
+============================================================ */
+.op-shell{display:flex;min-height:calc(100vh - 40px);}
+.op-sidebar{
+  width:248px;background:var(--gray-900);flex-shrink:0;
+  display:flex;flex-direction:column;position:sticky;top:40px;height:calc(100vh - 40px);
+}
+.op-sidebar .brand{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-6) var(--sp-5);}
+.op-sidebar .brand-mark{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--primary);display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:700;font-size:15px;}
+.op-sidebar .brand-name{color:var(--white);font-weight:700;font-size:15px;}
+.op-sidebar .brand-sub{color:var(--gray-500);font-size:11px;}
+.op-nav{flex:1;padding:var(--sp-3) var(--sp-3);display:flex;flex-direction:column;gap:2px;overflow-y:auto;}
+.op-nav .nav-section-label{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--gray-600);text-transform:uppercase;padding:var(--sp-4) var(--sp-3) var(--sp-2);}
+.op-nav-item{
+  display:flex;align-items:center;gap:var(--sp-3);padding:10px var(--sp-3);border-radius:var(--radius-md);
+  color:var(--gray-400);font-size:14px;font-weight:500;transition:background .15s,color .15s;
+}
+.op-nav-item svg{flex-shrink:0;opacity:.85;}
+.op-nav-item:hover{background:var(--gray-800);color:var(--white);}
+.op-nav-item.active{background:var(--primary);color:var(--white);font-weight:600;}
+.op-sidebar-footer{padding:var(--sp-4);border-top:1px solid var(--gray-800);}
+.op-profile-chip{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2);border-radius:var(--radius-md);}
+.op-avatar{width:34px;height:34px;border-radius:50%;background:var(--primary-light);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;}
+.op-profile-chip .name{color:var(--white);font-size:13px;font-weight:600;}
+.op-profile-chip .role{color:var(--gray-500);font-size:11px;}
+
+.op-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.op-header{
+  height:64px;background:var(--white);border-bottom:1px solid var(--gray-200);
+  display:flex;align-items:center;justify-content:space-between;padding:0 var(--sp-8);position:sticky;top:40px;z-index:20;
+}
+.op-header-right{display:flex;align-items:center;gap:var(--sp-4);}
+.header-icon-btn{width:38px;height:38px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:var(--gray-500);position:relative;background:transparent;border:1px solid transparent;}
+.header-icon-btn:hover{background:var(--gray-100);}
+.notif-dot{position:absolute;top:7px;right:8px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:1.5px solid var(--white);}
+.breadcrumb{display:flex;align-items:center;gap:var(--sp-2);font-size:13px;color:var(--gray-500);padding:var(--sp-5) var(--sp-8) 0;}
+.breadcrumb .sep{color:var(--gray-300);}
+.breadcrumb .current{color:var(--gray-800);font-weight:600;}
+.op-content{padding:var(--sp-6) var(--sp-8) var(--sp-12);flex:1;}
+.op-page-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--sp-6);}
+.op-page-head .sub{color:var(--gray-500);font-size:14px;margin-top:4px;}
+
+/* ============================================================
+   9. CLIENT SHELL — top nav portal
+============================================================ */
+.client-shell{min-height:calc(100vh - 40px);background:var(--gray-100);}
+.client-topnav{
+  height:68px;background:var(--white);border-bottom:1px solid var(--gray-200);
+  display:flex;align-items:center;justify-content:space-between;padding:0 var(--sp-10);
+  position:sticky;top:40px;z-index:20;
+}
+.client-brand{display:flex;align-items:center;gap:var(--sp-3);}
+.client-brand .brand-mark{width:34px;height:34px;border-radius:var(--radius-sm);background:var(--primary);display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:700;}
+.client-brand .brand-name{font-weight:700;font-size:16px;color:var(--gray-900);}
+.client-nav-links{display:flex;align-items:center;gap:var(--sp-2);}
+.client-nav-link{
+  display:flex;align-items:center;gap:var(--sp-2);padding:10px var(--sp-4);border-radius:var(--radius-md);
+  font-size:14px;font-weight:600;color:var(--gray-500);
+}
+.client-nav-link:hover{background:var(--gray-100);color:var(--gray-800);}
+.client-nav-link.active{background:var(--primary-lighter);color:var(--primary-dark);}
+.client-nav-link.logout{color:var(--danger);}
+.client-nav-link.logout:hover{background:var(--danger-light);}
+.client-user-chip{display:flex;align-items:center;gap:var(--sp-2);padding:6px 10px 6px 6px;border-radius:999px;border:1px solid var(--gray-200);margin-left:var(--sp-3);}
+.client-content{max-width:1120px;margin:0 auto;padding:var(--sp-8) var(--sp-8) var(--sp-16);}
+
+/* Balance card */
+.balance-card{
+  background:linear-gradient(135deg,var(--primary-darker) 0%,var(--primary) 100%);
+  border-radius:var(--radius-lg);padding:var(--sp-8);color:var(--white);
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-6);
+}
+.balance-card .label{font-size:13px;color:#BFDBFE;font-weight:600;letter-spacing:.03em;text-transform:uppercase;}
+.balance-card .amount{font-size:40px;font-weight:700;margin-top:var(--sp-2);letter-spacing:-.01em;}
+.balance-card .acct{font-size:13px;color:#BFDBFE;margin-top:var(--sp-3);}
+.balance-card .actions{display:flex;gap:var(--sp-3);}
+.balance-card .btn-on-brand{background:rgba(255,255,255,.14);color:var(--white);border:1px solid rgba(255,255,255,.28);}
+.balance-card .btn-on-brand:hover{background:rgba(255,255,255,.22);}
+
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-5);margin-bottom:var(--sp-8);}
+.qa-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:var(--sp-6) var(--sp-5);display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-4);transition:border-color .15s,box-shadow .15s;box-shadow:var(--shadow-sm);}
+.qa-card:hover{border-color:var(--primary);box-shadow:var(--shadow-md);}
+.qa-icon{width:44px;height:44px;border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;}
+.qa-title{font-size:15px;font-weight:700;color:var(--gray-900);}
+.qa-desc{font-size:13px;color:var(--gray-500);}
+
+/* ============================================================
+   10. ALERTS / TOASTS / DIALOGS / EMPTY / SKELETON
+============================================================ */
+.alert{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-4) var(--sp-5);border-radius:var(--radius-md);border:1px solid;font-size:13px;line-height:1.5;}
+.alert-info{background:var(--primary-lighter);border-color:#BFDBFE;color:var(--primary-darker);}
+.alert-success{background:var(--secondary-lighter);border-color:#BBF7D0;color:var(--secondary-dark);}
+.alert-warning{background:var(--warning-light);border-color:#FDE68A;color:#92400E;}
+.alert-danger{background:var(--danger-light);border-color:#FECACA;color:#991B1B;}
+.alert strong{display:block;margin-bottom:2px;font-size:13px;}
+
+.toast-stack{position:fixed;top:56px;right:24px;z-index:1000;display:flex;flex-direction:column;gap:var(--sp-3);}
+.toast{
+  display:flex;align-items:flex-start;gap:var(--sp-3);background:var(--gray-900);color:var(--white);
+  padding:14px 16px;border-radius:var(--radius-md);box-shadow:var(--shadow-lg);min-width:320px;max-width:380px;
+  animation:toastIn .2s ease-out;
+}
+.toast.success{background:#14532D;}
+.toast.error{background:#7F1D1D;}
+.toast .toast-icon{width:20px;height:20px;flex-shrink:0;margin-top:1px;}
+.toast .toast-title{font-size:13px;font-weight:700;}
+.toast .toast-msg{font-size:12px;color:rgba(255,255,255,.75);margin-top:2px;}
+.toast .toast-close{margin-left:auto;color:rgba(255,255,255,.6);background:none;border:none;font-size:14px;}
+@keyframes toastIn{from{opacity:0;transform:translateX(12px);}to{opacity:1;transform:translateX(0);}}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:900;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);width:480px;max-width:92vw;max-height:88vh;display:flex;flex-direction:column;}
+.modal.modal-wide{width:600px;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-6);border-bottom:1px solid var(--gray-200);}
+.modal-header .title{font-size:17px;font-weight:700;color:var(--gray-900);}
+.modal-close{width:32px;height:32px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:var(--gray-400);background:none;border:none;}
+.modal-close:hover{background:var(--gray-100);color:var(--gray-700);}
+.modal-body{padding:var(--sp-6);overflow-y:auto;}
+.modal-footer{display:flex;justify-content:flex-end;gap:var(--sp-3);padding:var(--sp-5) var(--sp-6);border-top:1px solid var(--gray-200);}
+
+.confirm-icon-wrap{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:var(--sp-4);}
+
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--sp-16) var(--sp-6);text-align:center;}
+.empty-state .empty-icon{width:56px;height:56px;border-radius:50%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;margin-bottom:var(--sp-5);color:var(--gray-400);}
+.empty-state .empty-title{font-size:15px;font-weight:700;color:var(--gray-800);margin-bottom:4px;}
+.empty-state .empty-desc{font-size:13px;color:var(--gray-500);max-width:320px;}
+
+.skeleton{background:linear-gradient(90deg,var(--gray-200) 25%,var(--gray-100) 37%,var(--gray-200) 63%);background-size:400% 100%;animation:shimmer 1.4s ease infinite;border-radius:4px;}
+@keyframes shimmer{0%{background-position:100% 0;}100%{background-position:0 0;}}
+.skel-line{height:14px;margin:6px 0;}
+
+/* ============================================================
+   11. MISC: dropdown, chart, section utility
+============================================================ */
+.dropdown{position:relative;display:inline-block;}
+.dropdown-menu{position:absolute;top:calc(100% + 6px);right:0;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-md);box-shadow:var(--shadow-md);min-width:190px;padding:6px;display:none;z-index:100;}
+.dropdown-menu.open{display:block;}
+.dropdown-item{display:flex;align-items:center;gap:var(--sp-3);padding:9px 10px;border-radius:var(--radius-sm);font-size:13px;color:var(--gray-700);}
+.dropdown-item:hover{background:var(--gray-50);}
+.dropdown-item.danger{color:var(--danger);}
+.dropdown-divider{height:1px;background:var(--gray-100);margin:6px 2px;}
+
+.chart-card{padding:var(--sp-6);}
+.bar-chart{display:flex;align-items:flex-end;gap:var(--sp-5);height:200px;padding-top:var(--sp-4);}
+.bar-chart .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);height:100%;justify-content:flex-end;}
+.bar-chart .bar{width:100%;max-width:44px;border-radius:6px 6px 0 0;background:var(--primary);position:relative;transition:opacity .15s;}
+.bar-chart .bar:hover{opacity:.85;}
+.bar-chart .bar.secondary{background:var(--secondary);}
+.bar-chart .bar-label{font-size:12px;color:var(--gray-500);}
+
+.filter-row{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;}
+.tab-row{display:flex;gap:var(--sp-1);background:var(--gray-100);padding:4px;border-radius:var(--radius-md);width:fit-content;}
+.tab-btn{padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;color:var(--gray-500);background:transparent;border:none;}
+.tab-btn.active{background:var(--white);color:var(--gray-900);box-shadow:var(--shadow-sm);}
+
+.section-gap{margin-bottom:var(--sp-6);}
+.grid-2{display:grid;grid-template-columns:2fr 1fr;gap:var(--sp-6);}
+
+/* page/screen visibility */
+.screen{display:none;}
+.screen.active{display:block;}
+.app-root{display:none;}
+.app-root.active{display:block;}
+
+/* login */
+.login-wrap{min-height:calc(100vh - 40px);display:flex;align-items:center;justify-content:center;background:var(--gray-50);background-image:radial-gradient(circle at 20% 20%, var(--primary-lighter) 0%, transparent 45%);}
+.login-card{width:400px;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);padding:var(--sp-10) var(--sp-8);}
+.login-logo{width:52px;height:52px;border-radius:var(--radius-md);background:var(--primary);color:var(--white);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;margin:0 auto var(--sp-5);}
+.login-title{font-size:20px;font-weight:700;text-align:center;color:var(--gray-900);}
+.login-sub{font-size:13px;color:var(--gray-500);text-align:center;margin-top:6px;margin-bottom:var(--sp-8);}
+
+/* verified recipient box */
+.recipient-box{display:flex;align-items:center;gap:var(--sp-3);background:var(--secondary-lighter);border:1px solid #BBF7D0;border-radius:var(--radius-md);padding:var(--sp-4);margin-bottom:var(--sp-5);}
+.recipient-avatar{width:38px;height:38px;border-radius:50%;background:var(--secondary);color:var(--white);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;}
+
+.summary-row{display:flex;justify-content:space-between;padding:var(--sp-3) 0;font-size:14px;border-bottom:1px solid var(--gray-100);}
+.summary-row:last-child{border-bottom:none;}
+.summary-row.total{font-weight:700;font-size:15px;color:var(--gray-900);padding-top:var(--sp-4);}
+
+.tx-list-item{display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-4) 0;border-bottom:1px solid var(--gray-100);}
+.tx-list-item:last-child{border-bottom:none;}
+.tx-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.tx-main{flex:1;}
+.tx-title{font-size:14px;font-weight:600;color:var(--gray-900);}
+.tx-sub{font-size:12px;color:var(--gray-500);margin-top:2px;}
+.tx-amount{font-size:14px;font-weight:700;}
+.tx-amount.pos{color:var(--secondary-dark);}
+.tx-amount.neg{color:var(--gray-900);}
+
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
