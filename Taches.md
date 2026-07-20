@@ -1,4 +1,9 @@
 # Membres
 
-- ETU003900
-- ETU004160
+## ETU003900
+
+- Création et structuration table
+
+## ETU004160
+
+- Création templates

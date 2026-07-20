@@ -5,18 +5,11 @@ use CodeIgniter\Router\RouteCollection;
 /**
  * @var RouteCollection $routes
  */
-$routes->group('/login',function($routes){
+$routes->group('/',function($routes){
     $routes->get("", "Login::index");
-    $routes->post("/log", "User::login");
+    $routes->post("/login", "Compte::login");
 });
 
-
-$routes->group("/", function($routes){
-    $routes->get("", 'Accueil::index');
-    $routes->post('validate', "Caisse::createSession");
-});
-
-$routes->group("/achat", function($routes){
-    $routes->get('', "Achat::index");
-    $routes->post('cloture', "Achat::create");
+$routes->group("/client/", function($routes){
+    $routes->get("", "Compte::index");
 });
