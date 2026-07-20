@@ -8,6 +8,7 @@ use CodeIgniter\Router\RouteCollection;
 $routes->group('/',function($routes){
     $routes->get("", "Login::index");
     $routes->post("/login", "Compte::login");
+    $routes->get("/suffix/list", "Prefix::list");
 });
 
 $routes->group("/client/", function($routes){
@@ -19,4 +20,6 @@ $routes->group("/client/", function($routes){
     $routes->post("retrait/api-frais", "Retrait::frais");
     $routes->post("retrait", "Retrait::retrait");
     $routes->get("transfert", "Transfert::index");
+    $routes->post("transfert/api-frais", "Transfert::frais");
+    $routes->post("transfert", "Transfert::transfert");
 });

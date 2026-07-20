@@ -31,7 +31,7 @@
             <label class="field-label">Recipient phone number</label>
             <div class="input-prefix-wrap">
               <span class="prefix-slug">+261</span>
-              <input class="input" id="transfer-phone" placeholder="33 98 765 43" oninput="verifyRecipient(this.value)">
+              <input class="input" id="transfer-phone" placeholder="33 98 765 43">
             </div>
           </div>
           <div class="recipient-box" id="recipient-box" style="display:none;">
@@ -44,11 +44,12 @@
           <div class="field">
             <label class="field-label">Amount to send</label>
             <div class="input-suffix-wrap">
-              <input class="input" id="transfer-amount" placeholder="0" style="font-size:20px;font-weight:700;" oninput="calcTransferFee(this.value)">
+              <input class="input" id="transfer-amount" placeholder="0" style="font-size:20px;font-weight:700;">
               <span class="suffix">Ar</span>
             </div>
           </div>
-          <button class="btn btn-primary btn-block btn-lg" onclick="openModal('modal-transfer-confirm')">Review Transfer</button>
+          <button id="valid-btn" class="btn btn-primary btn-block btn-lg"
+          >Review Transfer</button>
         </div>
         <div class="card card-pad">
           <div class="card-title" style="margin-bottom:var(--sp-4);">Transfer summary</div>
@@ -60,23 +61,7 @@
 
     </div>
   </div>
-<div class="modal-overlay" id="modal-overlay-transfer-confirm">
-  <div class="modal" id="modal-transfer-confirm">
-    <div class="modal-header"><span class="title">Confirm Transfer</span><button class="modal-close" onclick="closeModal('modal-transfer-confirm')">✕</button></div>
-    <div class="modal-body">
-      <div class="recipient-box" style="margin-bottom:var(--sp-5);">
-        <div class="recipient-avatar">TR</div>
-        <div><div style="font-weight:700;font-size:14px;">Tiana Rakotomalala</div><div class="small muted">+261 33 98 765 43</div></div>
-      </div>
-      <div class="summary-row"><span class="muted">Amount</span><span id="tr-modal-amt" style="font-weight:700;">Ar 0</span></div>
-      <div class="summary-row"><span class="muted">Transfer fee</span><span id="tr-modal-fee" style="font-weight:700;">Ar 0</span></div>
-      <div class="summary-row total"><span>Total to pay</span><span id="tr-modal-total">Ar 0</span></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-outline" onclick="closeModal('modal-transfer-confirm')">Cancel</button>
-      <button class="btn btn-secondary" onclick="closeModal('modal-transfer-confirm');showToast('success','Transfer sent','Amount sent to Tiana Rakotomalala.')">Confirm Transfer</button>
-    </div>
-  </div>
-</div>
+
 </body>
+<script src="/assets/js/client/transfert.js"></script>
 </html>

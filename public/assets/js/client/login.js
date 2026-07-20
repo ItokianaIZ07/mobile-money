@@ -1,11 +1,46 @@
-document.addEventListener("DOMContentLoaded", ()=>{
+document.addEventListener("DOMContentLoaded", async ()=>{
     const numero = document.querySelector("#numero");
     const logButton = document.querySelector("#log-btn");
     const error = document.querySelector("#numero-error");
-    const regex = /^0?31\s?\d{2}\s?\d{3}\s?\d{2}$/;
+    let prefixes = [];
+
+    async function loadPrefixes() {
+        try {
+            const response = await fetch("/suffix/list");
+            if (!response.ok) {
+                return;
+            }
+            const data = await response.json();
+            prefixes = Array.isArray(data.prefixes) ? data.prefixes : [];
+        } catch (e) {
+            prefixes = [];
+        }
+    }
+
+    await loadPrefixes();
+
+    function buildRegex() {
+        if (prefixes.length === 0) {
+            return /^0?31\s?\d{2}\s?\d{3}\s?\d{2}$/;
+        }
+        const variants = new Set();
+        prefixes.forEach((prefix) => {
+            const value = String(prefix).trim();
+            if (!value) {
+                return;
+            }
+            variants.add(value);
+            if (value.startsWith("0")) {
+                variants.add(value.replace(/^0/, ""));
+            }
+        });
+        const escaped = Array.from(variants).map((p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+        const pattern = escaped.join("|");
+        return new RegExp(`^0?(?:${pattern})\\s?\\d{2}\\s?\\d{3}\\s?\\d{2}$`);
+    }
 
     function isNumberValid(){
-        return numero.value.match(regex);
+        return buildRegex().test(numero.value.trim());
     }
 
     function checkNumber(){
@@ -14,7 +49,8 @@ document.addEventListener("DOMContentLoaded", ()=>{
             return false;
         }
         if(!isNumberValid()){
-            showError("Le numéro doit être de la forme 31 XX XXX XX");
+            const sample = prefixes.length > 0 ? prefixes.join(" / ") : "31";
+            showError(`Le numéro doit être de la forme ${sample} XX XXX XX`);
             return false;
         }
         return true;

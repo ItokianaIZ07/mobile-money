@@ -28,7 +28,7 @@
         <div id="numero-error" class="field-error"></div>
       </div>
 
-      <button id="log-btn" class="btn btn-primary btn-block btn-lg" onclick="clientLogin()">
+      <button id="log-btn" class="btn btn-primary btn-block btn-lg">
         Continue
       </button>
     </div>
