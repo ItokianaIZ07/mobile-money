@@ -1,5 +1,20 @@
+<?php
+
+/** @var array $prefixesOwn */
+/** @var array $prefixesOther */
+
+$allPrefixes = [];
+foreach ($prefixesOwn as $p) {
+    $p['is_own'] = 1;
+    $allPrefixes[] = $p;
+}
+foreach ($prefixesOther as $p) {
+    $p['is_own'] = 0;
+    $allPrefixes[] = $p;
+}
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
@@ -9,6 +24,7 @@
 </head>
 
 <body>
+    <script>window.APP_BASE_URL = "<?= base_url() ?>";</script>
     <div class="proto-bar">
         <div><span class="proto-label">MoneyLink Prototype —</span> Operator Interface</div>
         <div class="proto-tabs"><a href="../client/login.html"><button>Switch to Client Interface</button></a></div>
@@ -58,6 +74,15 @@
                 <span>Operator Console</span><span class="sep">/</span><span class="current">Prefix Management</span>
             </div>
             <div class="op-content">
+
+                <?php if (session()->getFlashdata('success')): ?>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', () => {
+                            showToast('success', 'Succès', <?= json_encode(session()->getFlashdata('success')) ?>);
+                        });
+                    </script>
+                <?php endif; ?>
+
                 <div class="op-page-head">
                     <div>
                         <h1 class="page-title">Prefix Management</h1>
@@ -66,7 +91,7 @@
                 </div>
 
                 <div style="display:flex;justify-content:flex-end;margin-top:-56px;margin-bottom:var(--sp-6);">
-                    <button class="btn btn-primary" onclick="openModal('modal-prefix')">
+                    <button class="btn btn-primary" onclick="openAddPrefixModal()">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
                             <path d="M12 5v14M5 12h14" />
@@ -84,14 +109,15 @@
                                     <path d="M21 21l-4.3-4.3" />
                                 </svg>
                                 <input class="input" id="prefix-search" placeholder="Search by prefix or operator name…"
-                                    oninput="filterPrefixes(this.value)">
+                                    oninput="applyPrefixFilter(this.value)">
                             </div>
                         </div>
                         <div class="toolbar-right">
-                            <select class="select" style="width:170px;">
-                                <option>All statuses</option>
-                                <option>Active</option>
-                                <option>Inactive</option>
+                            <select class="select" id="prefix-type-filter" style="width:170px;"
+                                onchange="applyPrefixFilter(document.getElementById('prefix-search').value)">
+                                <option value="">All types</option>
+                                <option value="1">Notre opérateur</option>
+                                <option value="0">Autre opérateur</option>
                             </select>
                         </div>
                     </div>
@@ -99,24 +125,37 @@
                         <thead>
                             <tr>
                                 <th>Prefix</th>
-                                <th>Country</th>
-                                <th>Status</th>
-                                <th>Linked Clients</th>
+                                <th>Type</th>
+                                <th>Commission</th>
                                 <th style="text-align:right;">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="prefix-tbody">
-                            <?php foreach ($prefixes as $p): ?>
-                                <tr>
-                                    <td><?= esc($p['prefix']) ?></td>
-                                    <td>Madagascar</td>
-                                    <td><span class="badge badge-success"><span class="badge-dot"></span>Active</span></td>
-                                    <td>18,204</td>
+                            <?php foreach ($allPrefixes as $p): ?>
+                                <?php
+                                $isOwn = (int) $p['is_own'];
+                                $nom = $p['nom_operateur'] ?? '';
+                                $commission = $p['commission_pct'] ?? '';
+                                $searchName = strtolower($p['prefix'] . ' ' . $nom);
+                                ?>
+                                <tr data-type="<?= $isOwn ?>" data-name="<?= esc($searchName, 'attr') ?>">
+                                    <td class="cell-strong"><?= esc($p['prefix']) ?></td>
+                                    <td>
+                                        <?php if ($isOwn): ?>
+                                            <span class="badge badge-success"><span class="badge-dot"></span>Notre opérateur</span>
+                                        <?php else: ?>
+                                            <?= esc($nom) ?: '—' ?>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td><?= $isOwn ? '—' : (esc($commission) !== '' ? esc($commission) . ' %' : '—') ?></td>
                                     <td>
                                         <div class="row-actions">
                                             <button class="btn btn-ghost btn-sm" onclick="editPrefix(
-                                                <?= $p['id'] ?>,
-                                                '<?= $p['prefix'] ?>'
+                                                <?= (int) $p['id'] ?>,
+                                                '<?= esc($p['prefix'], 'js') ?>',
+                                                <?= $isOwn ?>,
+                                                '<?= esc($nom, 'js') ?>',
+                                                '<?= esc($commission, 'js') ?>'
                                                 )">
                                                 Edit
                                             </button>
@@ -144,12 +183,8 @@
                         </div>
                     </div>
                     <div class="pagination">
-                        <span class="page-info">Showing 1–4 of 4 prefixes</span>
-                        <div class="page-nav">
-                            <button class="page-btn" disabled>‹</button>
-                            <button class="page-btn active">1</button>
-                            <button class="page-btn" disabled>›</button>
-                        </div>
+                        <span class="page-info" id="prefix-page-info">Showing 0 of 0 prefixes</span>
+                        <div class="page-nav" id="prefix-page-nav"></div>
                     </div>
                 </div>
 
@@ -160,49 +195,42 @@
         <div class="modal" id="modal-prefix">
             <form id="prefix-form" action="<?= base_url('operator/prefixes/create') ?>" method="post">
                 <input type="hidden" id="prefix-id" name="id">
-                <div class="modal-header"><span class="title">Add Prefix</span><button class="modal-close"
-                        onclick="closeModal('modal-prefix')" type="button">✕</button></div>
+                <div class="modal-header"><span class="title" id="prefix-modal-title">Add Prefix</span>
+                    <button class="modal-close" onclick="closeModal('modal-prefix')" type="button">✕</button>
+                </div>
                 <div class="modal-body">
-                    <div class="field"><label class="field-label">Prefix code</label><input class="input" name="prefix"
-                            placeholder="e.g. 032"></div>
-                    <div class="field-inline">
-                        <div class="field"><label class="field-label">Country</label><select class="select">
-                                <option>Madagascar</option>
-                            </select></div>
-                        <div class="field"><label class="field-label">Status</label><select class="select">
-                                <option>Active</option>
-                                <option>Inactive</option>
-                            </select></div>
+                    <div class="field">
+                        <label class="field-label">Prefix code</label>
+                        <input class="input" name="prefix" id="prefix-input" placeholder="e.g. 032">
+                    </div>
+                    <div class="field">
+                        <label class="field-label">Type</label>
+                        <select class="select" name="is_own" id="prefix-is-own"
+                            onchange="toggleOtherFields(this.value)">
+                            <option value="1">Notre opérateur</option>
+                            <option value="0">Autre opérateur</option>
+                        </select>
+                    </div>
+                    <div id="other-operator-fields" style="display:none;">
+                        <div class="field">
+                            <label class="field-label">Nom de l'opérateur</label>
+                            <input class="input" name="nom_operateur" id="prefix-operateur" placeholder="ex: Orange">
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Commission transfert (%)</label>
+                            <input class="input" type="number" step="0.01" name="commission_pct" id="prefix-commission"
+                                placeholder="ex: 1.5">
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn btn-outline" onclick="closeModal('modal-prefix')" type="button">Cancel</button>
+                    <button class="btn btn-outline" type="button" onclick="closeModal('modal-prefix')">Cancel</button>
                     <button class="btn btn-primary" type="submit">Save Prefix</button>
                 </div>
             </form>
         </div>
     </div>
-    <div class="modal-overlay" id="modal-overlay-delete-prefix">
-        <div class="modal" id="modal-delete-prefix">
-            <div class="modal-body" style="padding-top:var(--sp-8);">
-                <div class="confirm-icon-wrap" style="background:var(--danger-light);color:var(--danger);">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path
-                            d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6" />
-                    </svg>
-                </div>
-                <div class="card-title" style="font-size:16px;margin-bottom:6px;">Delete this entry?</div>
-                <div class="body-text muted">This action cannot be undone. Any linked records will keep referencing the
-                    deleted entry as archived.</div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-outline" onclick="closeModal('modal-delete-prefix')">Cancel</button>
-                <button class="btn btn-danger"
-                    onclick="closeModal('modal-delete-prefix');showToast('success','Deleted','The entry was removed.')">Delete</button>
-            </div>
-        </div>
-    </div>
-    <script src="<?= base_url('assets/js/script.js') ?>"></script>
+    <script src="<?= base_url('assets/js/app.js') ?>"></script>
 </body>
 
 </html>

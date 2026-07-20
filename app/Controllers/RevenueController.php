@@ -12,12 +12,12 @@ class RevenueController extends BaseController
         $revenueModel = new RevenueModel();
 
         $data = [
-            'kpi'         => $revenueModel->getKpi(),
-            'monthlyRevenue'     => $revenueModel->getMonthlyRevenue(),
-            'byOperator'  => $revenueModel->getRevenue()
+            'kpi'            => $revenueModel->getKpi(),
+            'monthlyRevenue' => $revenueModel->getMonthlyRevenue(),
+            'byNetwork'      => $revenueModel->getRevenueByNetwork(),
+            'toSettle'       => $revenueModel->getAmountsToSettle(),
         ];
-        $data['revenue'] = $revenueModel->getRevenue();
 
-        return view('operator/revenue', $data);
+        return view('/operator/revenue', $data);
     }
 }

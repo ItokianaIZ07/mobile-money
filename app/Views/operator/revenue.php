@@ -37,8 +37,8 @@
                         stroke="currentColor" stroke-width="2">
                         <path d="M4 4h16v4H4zM4 12h10v4H4zM4 20h6v0H4z" />
                     </svg>Prefix Management</a>
-                <a class="op-nav-item" href="operations"><svg width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2">
+                <a class="op-nav-item" href="operations"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
                         <path d="M12 2v20M2 12h20" />
                         <circle cx="12" cy="12" r="9" />
                     </svg>Operation Types</a>
@@ -51,8 +51,8 @@
                         <path d="M22 21v-1.5a4.5 4.5 0 0 0-3-4.24" />
                     </svg>Client Accounts</a>
                 <div class="nav-section-label">Reports</div>
-                <a class="op-nav-item active" href="revenue"><svg width="18" height="18" viewBox="0 0 24 24"
-                        fill="none" stroke="currentColor" stroke-width="2">
+                <a class="op-nav-item active" href="revenue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2">
                         <path d="M3 3v18h18" />
                         <path d="M7 15l4-5 3 3 5-7" />
                     </svg>Revenue Statistics</a>
@@ -195,30 +195,62 @@
                     </div>
                 </div>
 
-                <div class="card">
+                <div class="card section-gap">
                     <div class="table-toolbar">
-                        <h2 class="section-title">Revenue by operator</h2>
+                        <h2 class="section-title">Gain — Notre opérateur vs Autres opérateurs</h2>
                     </div>
                     <table class="data-table">
                         <thead>
                             <tr>
+                                <th>Réseau</th>
                                 <th>Transactions</th>
-                                <th>Gross Volume</th>
-                                <th>Fee Revenue</th>
-                                <th>Share</th>
+                                <th>Volume</th>
+                                <th>Frais de base</th>
+                                <th>Commission externe</th>
+                                <th>Total</th>
                             </tr>
                         </thead>
                         <tbody>
+                            <?php foreach ($byNetwork as $r): ?>
+                                <tr>
+                                    <td class="cell-strong"><?= esc($r['operateur']) ?></td>
+                                    <td><?= number_format($r['transactions']) ?></td>
+                                    <td>Ar <?= number_format($r['volume'], 0, ',', ' ') ?></td>
+                                    <td>Ar <?= number_format($r['frais_base'], 0, ',', ' ') ?></td>
+                                    <td>Ar <?= number_format($r['commission_externe'], 0, ',', ' ') ?></td>
+                                    <td class="cell-strong">Ar
+                                        <?= number_format($r['frais_base'] + $r['commission_externe'], 0, ',', ' ') ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <div class="table-toolbar">
+                        <h2 class="section-title">Montants à envoyer à chaque opérateur</h2>
+                    </div>
+                    <table class="data-table">
+                        <thead>
                             <tr>
-                                <td><?= number_format($revenue['transactions']) ?></td>
-                                <td>Ar <?= number_format($revenue['volume'], 0, ',', ' ') ?></td>
-                                <td>Ar <?= number_format($revenue['revenus'], 0, ',', ' ') ?></td>
-                                <td>
-                                    <?= $kpi['revenue'] > 0
-                                        ? round(($revenue['revenus'] / $kpi['revenue']) * 100, 1)
-                                        : 0 ?>%
-                                </td>
+                                <th>Opérateur</th>
+                                <th>Transactions</th>
+                                <th>Montant total transféré</th>
+                                <th>Commission retenue</th>
+                                <th>Montant à envoyer</th>
                             </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($toSettle as $s): ?>
+                                <tr>
+                                    <td class="cell-strong"><?= esc($s['operateur']) ?></td>
+                                    <td><?= number_format($s['transactions']) ?></td>
+                                    <td>Ar <?= number_format($s['montant_total'], 0, ',', ' ') ?></td>
+                                    <td>Ar <?= number_format($s['commission_retenue'], 0, ',', ' ') ?></td>
+                                    <td class="cell-strong">Ar <?= number_format($s['montant_a_envoyer'], 0, ',', ' ') ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
                         </tbody>
                     </table>
                 </div>
@@ -226,7 +258,7 @@
             </div>
         </div>
     </div>
-    <script src="<?= base_url('assets/js/script.js') ?>"></script>
+    <script src="<?= base_url('assets/js/app.js') ?>"></script>
 </body>
 
 </html>

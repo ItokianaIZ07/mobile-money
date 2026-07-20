@@ -1,9 +1,20 @@
 /* ============================================================
+   GLOBAL CONFIG
+   Doit être défini dans le <head> ou avant ce script, depuis la vue :
+   <script>window.APP_BASE_URL = "<?= base_url() ?>";</script>
+============================================================ */
+const APP_BASE_URL = (window.APP_BASE_URL || '/').replace(/\/$/, '') + '/';
+
+/* ============================================================
    MODALS
 ============================================================ */
 function openModal(id){
   const ov = document.getElementById('modal-overlay-'+id.replace('modal-',''));
   if(ov) ov.classList.add('open');
+}
+function openAddPrefixModal() {
+    resetPrefixForm();
+    openModal('modal-prefix');
 }
 function closeModal(id){
   const ov = document.getElementById('modal-overlay-'+id.replace('modal-',''));
@@ -14,6 +25,35 @@ document.addEventListener('DOMContentLoaded', ()=>{
     ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('open'); });
   });
 });
+
+function toggleOtherFields(isOwn) {
+  document.getElementById('other-operator-fields').style.display = isOwn === '0' ? 'block' : 'none';
+}
+
+function editPrefix(id, prefix, isOwn, nomOperateur, commissionPct) {
+  document.getElementById('prefix-form').action = APP_BASE_URL + 'operator/prefixes/update/' + id;
+  document.getElementById('prefix-id').value = id;
+  document.getElementById('prefix-input').value = prefix;
+  document.getElementById('prefix-is-own').value = isOwn;
+  document.getElementById('prefix-operateur').value = nomOperateur || '';
+  document.getElementById('prefix-commission').value = commissionPct || '';
+  toggleOtherFields(String(isOwn));
+  document.getElementById('prefix-modal-title').textContent = 'Edit Prefix';
+  openModal('modal-prefix');
+}
+
+function resetPrefixForm() {
+  const form = document.getElementById('prefix-form');
+  if (!form) return;
+  form.action = APP_BASE_URL + 'operator/prefixes/create';
+  document.getElementById('prefix-id').value = '';
+  document.getElementById('prefix-input').value = '';
+  document.getElementById('prefix-is-own').value = '1';
+  document.getElementById('prefix-operateur').value = '';
+  document.getElementById('prefix-commission').value = '';
+  toggleOtherFields('1');
+  document.getElementById('prefix-modal-title').textContent = 'Add Prefix';
+}
 
 /* ============================================================
    TOASTS
@@ -42,23 +82,100 @@ document.addEventListener('click', e=>{
 });
 
 /* ============================================================
-   PREFIX SEARCH / EMPTY STATE (Prefix Management page)
+   PREFIX SEARCH / PAGINATION / EMPTY STATE (Prefix Management page)
 ============================================================ */
-function filterPrefixes(q){
-  const tbody = document.getElementById('prefix-tbody');
-  const table = document.getElementById('prefix-table');
-  const empty = document.getElementById('prefix-empty');
-  if(!tbody) return;
-  q = q.trim().toLowerCase();
-  const rows = tbody.querySelectorAll('tr');
-  let visible = 0;
-  rows.forEach(r=>{
-    const match = r.dataset.name.includes(q);
-    r.style.display = match ? '' : 'none';
-    if(match) visible++;
-  });
-  empty.style.display = visible===0 ? 'flex' : 'none';
-  table.style.display = visible===0 ? 'none' : 'table';
+const PrefixTable = (function () {
+  const PAGE_SIZE = 8;
+  let currentPage = 1;
+
+  function getAllRows() {
+    const tbody = document.getElementById('prefix-tbody');
+    return tbody ? Array.from(tbody.querySelectorAll('tr')) : [];
+  }
+
+  function getFilteredRows() {
+    const input = document.getElementById('prefix-search');
+    const q = input ? input.value.trim().toLowerCase() : '';
+    return getAllRows().filter(r => !q || (r.dataset.name || '').includes(q));
+  }
+
+  function render() {
+    const tbody = document.getElementById('prefix-tbody');
+    if (!tbody) return;
+
+    const table = document.getElementById('prefix-table');
+    const empty = document.getElementById('prefix-empty');
+    const pageInfo = document.getElementById('page-info');
+    const pageNav = document.getElementById('page-nav');
+
+    const allRows = getAllRows();
+    const filtered = getFilteredRows();
+
+    allRows.forEach(r => r.style.display = 'none');
+
+    if (filtered.length === 0) {
+      if (empty) empty.style.display = 'flex';
+      if (table) table.style.display = 'none';
+      if (pageInfo) pageInfo.textContent = 'Aucun préfixe trouvé';
+      if (pageNav) pageNav.innerHTML = '';
+      return;
+    }
+
+    if (empty) empty.style.display = 'none';
+    if (table) table.style.display = 'table';
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const start = (currentPage - 1) * PAGE_SIZE;
+    const pageRows = filtered.slice(start, start + PAGE_SIZE);
+    pageRows.forEach(r => r.style.display = '');
+
+    if (pageInfo) {
+      pageInfo.textContent = `Showing ${start + 1}–${start + pageRows.length} of ${filtered.length} prefixes`;
+    }
+
+    if (pageNav) {
+      pageNav.innerHTML = '';
+
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'page-btn';
+      prevBtn.textContent = '‹';
+      prevBtn.disabled = currentPage <= 1;
+      prevBtn.onclick = () => { currentPage--; render(); };
+      pageNav.appendChild(prevBtn);
+
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+        btn.textContent = i;
+        btn.onclick = () => { currentPage = i; render(); };
+        pageNav.appendChild(btn);
+      }
+
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'page-btn';
+      nextBtn.textContent = '›';
+      nextBtn.disabled = currentPage >= totalPages;
+      nextBtn.onclick = () => { currentPage++; render(); };
+      pageNav.appendChild(nextBtn);
+    }
+  }
+
+  function filter() {
+    currentPage = 1;
+    render();
+  }
+
+  function init() {
+    if (document.getElementById('prefix-tbody')) render();
+  }
+
+  return { filter, render, init };
+})();
+
+function filterPrefixes() {
+  PrefixTable.filter();
 }
 
 /* ============================================================
@@ -68,57 +185,6 @@ function skeletonRow(cols){
   let tds = '';
   for(let i=0;i<cols;i++){ tds += '<td><div class="skeleton skel-line" style="width:'+(60+Math.random()*30)+'%;"></div></td>'; }
   return '<tr>'+tds+'</tr>';
-}
-
-/* Client Accounts page (operator) */
-const accountsData = [
-  ['+261 34 12 345 67','Rindra Bemananjara','Ar 1,284,650','Active','Today, 09:12 AM'],
-  ['+261 32 55 108 22','Hery Andrianjafy','Ar 452,300','Active','Today, 08:47 AM'],
-  ['+261 33 98 765 43','Tiana Rakotomalala','Ar 89,900','Active','Yesterday, 6:48 PM'],
-  ['+261 34 77 220 91','Nirina Rasoamanana','Ar 0','Suspended','Jul 12, 2026'],
-  ['+261 32 41 662 08','Fara Ravalisoa','Ar 2,140,500','Active','Jul 17, 2026'],
-  ['+261 33 19 904 55','Solofo Randrianja','Ar 617,200','Active','Jul 17, 2026'],
-  ['+261 34 60 331 77','Voahangy Rakotondrabe','Ar 12,050','Active','Jul 10, 2026'],
-  ['+261 32 88 447 12','Mamy Andriamahefa','Ar 305,000','Suspended','Jun 29, 2026'],
-];
-function populateAccounts(){
-  const tbody = document.getElementById('accounts-tbody');
-  if(!tbody) return;
-  tbody.innerHTML = Array(6).fill(0).map(()=>skeletonRow(6)).join('');
-  setTimeout(()=>{
-    tbody.innerHTML = accountsData.map(r=>{
-      const statusBadge = r[3]==='Active'
-        ? '<span class="badge badge-success"><span class="badge-dot"></span>Active</span>'
-        : '<span class="badge badge-danger"><span class="badge-dot"></span>Suspended</span>';
-      return '<tr><td class="cell-strong">'+r[0]+'</td><td>'+r[1]+'</td><td class="cell-strong">'+r[2]+'</td><td>'+statusBadge+'</td><td class="cell-muted">'+r[4]+'</td>'+
-        '<td><div class="row-actions"><button class="btn btn-ghost btn-sm">View</button><button class="btn btn-ghost btn-sm">Suspend</button></div></td></tr>';
-    }).join('');
-  }, 700);
-}
-
-/* Client History page (client) */
-const historyData = [
-  ['Jul 19, 2026','Transfer to Tiana R.','Transfer','\u2212 Ar 60,000','Completed'],
-  ['Jul 19, 2026','Deposit at Agent \u2014 Ivandry','Deposit','+ Ar 250,000','Completed'],
-  ['Jul 17, 2026','Withdrawal \u2014 Analakely branch','Withdrawal','\u2212 Ar 100,000','Completed'],
-  ['Jul 14, 2026','Bill payment \u2014 JIRAMA','Bill Payment','\u2212 Ar 45,200','Completed'],
-  ['Jul 10, 2026','Transfer from Hery A.','Transfer','+ Ar 30,000','Completed'],
-  ['Jul 05, 2026','Withdrawal \u2014 Ambohipo','Withdrawal','\u2212 Ar 20,000','Failed'],
-];
-function populateHistory(){
-  const tbody = document.getElementById('history-tbody');
-  if(!tbody) return;
-  tbody.innerHTML = Array(6).fill(0).map(()=>skeletonRow(6)).join('');
-  setTimeout(()=>{
-    tbody.innerHTML = historyData.map(r=>{
-      const badge = r[4]==='Completed'
-        ? '<span class="badge badge-success"><span class="badge-dot"></span>Completed</span>'
-        : '<span class="badge badge-danger"><span class="badge-dot"></span>Failed</span>';
-      const amtClass = r[3].startsWith('+') ? 'tx-amount pos' : 'tx-amount neg';
-      return '<tr><td class="cell-muted">'+r[0]+'</td><td class="cell-strong">'+r[1]+'</td><td>'+r[2]+'</td><td class="'+amtClass+'">'+r[3]+'</td><td>'+badge+'</td>'+
-        '<td><button class="btn btn-ghost btn-sm" onclick="openModal(\'modal-tx-detail\')">Details</button></td></tr>';
-    }).join('');
-  }, 700);
 }
 
 /* ============================================================
@@ -170,4 +236,5 @@ function clientLogout(){
 document.addEventListener('DOMContentLoaded', ()=>{
   if(document.getElementById('accounts-tbody')) populateAccounts();
   if(document.getElementById('history-tbody')) populateHistory();
+  PrefixTable.init();
 });

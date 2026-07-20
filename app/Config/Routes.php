@@ -69,5 +69,9 @@ $routes->group('operator', function ($routes) {
         'revenue',
         'RevenueController::index'
     );
+    $routes->get(
+        'dashboard',
+        'DashboardController::index'
+    );
 
 });

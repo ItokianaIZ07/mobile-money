@@ -25,7 +25,7 @@
             </div>
             <nav class="op-nav">
                 <div class="nav-section-label">Overview</div>
-                <a class="op-nav-item" href="/operator/dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                <a class="op-nav-item" href="dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
                         stroke="currentColor" stroke-width="2">
                         <rect x="3" y="3" width="7" height="9" rx="1.5" />
                         <rect x="14" y="3" width="7" height="5" rx="1.5" />
@@ -238,7 +238,7 @@
             </div>
         </div>
     </div>
-    <script src="<?= base_url('assets/js/script.js') ?>"></script>
+    <script src="<?= base_url('assets/js/app.js') ?>"></script>
 </body>
 
 </html>
