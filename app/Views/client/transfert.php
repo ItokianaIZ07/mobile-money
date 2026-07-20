@@ -74,7 +74,6 @@
 
       <h1 class="page-title section-gap">Effectuer un transfert</h1>
 
-
       <div class="grid-2">
 
         <div class="card card-pad">
@@ -82,9 +81,19 @@
           <div class="field">
             <label class="field-label">Numéro du destinataire</label>
 
-            <div class="input-prefix-wrap">
-              <span class="prefix-slug">+261</span>
-              <input class="input" id="transfer-phone" placeholder="33 98 765 43">
+            <div id="phone-container">
+
+              <div class="phone-row">
+                <div class="input-prefix-wrap">
+                  <span class="prefix-slug">+261</span>
+                  <input class="input transfer-phone" placeholder="33 98 765 43">
+                </div>
+
+                <button type="button" class="add-phone-btn" id="add-phone">
+                  +
+                </button>
+              </div>
+
             </div>
           </div>
 

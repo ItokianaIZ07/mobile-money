@@ -91,5 +91,18 @@ class AppSeeder extends Seeder
             ],
         ];
         $this->db->table('historique')->insertBatch($historiqueData);
+
+        // 6. Seed operateur
+        $operateurData = [
+            ['id' => 1, 'prefix' => '031', 'commision' => 5.0],
+        ];
+        $this->db->table('operateur')->insertBatch($operateurData);
+
+        // 7. Seed commission
+        $commissionData = [
+            ['id' => 1, 'id_historique' => 3, 'id_operateur' => 1, 'montant' => 750.0, 'numero_destinataire' => '0310000002'],
+            ['id' => 2, 'id_historique' => 4, 'id_operateur' => 1, 'montant' => 750.0, 'numero_destinataire' => '0310000002'],
+        ];
+        $this->db->table('commission')->insertBatch($commissionData);
     }
 }

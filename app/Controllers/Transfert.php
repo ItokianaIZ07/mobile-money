@@ -5,6 +5,8 @@ use App\Models\BaremeModel;
 use App\Models\TypeMouvementModel;
 use App\Models\HistoriqueModel;
 use App\Models\CompteModel;
+use App\Models\CommissionModel;
+use App\Models\OperateurModel;
 
 class Transfert extends BaseController
 {
@@ -66,7 +68,9 @@ class Transfert extends BaseController
     {
         $data = $this->request->getJSON();
 
-        if ($data == null || !isset($data->numero) || !isset($data->montant)) {
+
+        if ($data == null || !isset($data->numeros) || !isset($data->montant)) {
+
             return $this->response
                 ->setStatusCode(400)
                 ->setJSON([
@@ -74,10 +78,14 @@ class Transfert extends BaseController
                 ]);
         }
 
-        $numero = $data->numero;
+
+        $numeros = (array) $data->numeros;
         $montant = (float) $data->montant;
 
+
+
         if ($montant <= 0) {
+
             return $this->response
                 ->setStatusCode(400)
                 ->setJSON([
@@ -85,13 +93,42 @@ class Transfert extends BaseController
                 ]);
         }
 
+        /*
+            Garder uniquement les numéros commençant par 031
+        */
+        $numerosValides = $this->filtrerNumeroValide($numeros);
+
+        if (count($numerosValides) == 0) {
+
+            return $this->response
+                ->setStatusCode(400)
+                ->setJSON([
+                    "message" => "Aucun numéro valide trouvé."
+                ]);
+        }
+        /*
+            Montant par destinataire
+        */
+        $montantParPersonne = $montant / count($numerosValides);
+
         $compteModel = new CompteModel();
+
+        $historiqueModel = new HistoriqueModel();
+
+        $typeModel = new TypeMouvementModel();
+
+        $baremeModel = new BaremeModel();
+
+        $operateurModel = new OperateurModel();
+
+        $commissionModel = new CommissionModel();
 
         $idSource = session()->get("idUtilisateur");
 
         $compteSource = $compteModel->find($idSource);
 
         if ($compteSource == null) {
+
             return $this->response
                 ->setStatusCode(404)
                 ->setJSON([
@@ -99,42 +136,24 @@ class Transfert extends BaseController
                 ]);
         }
 
-        $compteDestinataire = $compteModel
-            ->where("numero", $numero)
-            ->first();
-
-        if ($compteDestinataire == null) {
-            return $this->response
-                ->setStatusCode(404)
-                ->setJSON([
-                    "message" => "Le destinataire est introuvable.",
-                    "erreur"=>$numero
-                ]);
-        }
-
-        if ($compteDestinataire["id"] == $idSource) {
-            return $this->response
-                ->setStatusCode(400)
-                ->setJSON([
-                    "message" => "Vous ne pouvez pas vous transférer de l'argent."
-                ]);
-        }
-
-        $typeModel = new TypeMouvementModel();
 
         $type = $typeModel
             ->where("type", "transfert")
             ->first();
 
         if ($type == null) {
+
             return $this->response
                 ->setStatusCode(404)
                 ->setJSON([
-                    "message" => "Type de mouvement introuvable."
+                    "message" => "Type transfert introuvable."
                 ]);
         }
 
-        $baremeModel = new BaremeModel();
+        /*
+            Calcul des frais
+            Le barème est appliqué sur le montant total envoyé
+        */
 
         $bareme = $baremeModel
             ->where("id_type_mouvement", $type["id"])
@@ -143,6 +162,7 @@ class Transfert extends BaseController
             ->first();
 
         if ($bareme == null) {
+
             return $this->response
                 ->setStatusCode(404)
                 ->setJSON([
@@ -155,6 +175,7 @@ class Transfert extends BaseController
         $total = $montant + $frais;
 
         if ($compteSource["solde"] < $total) {
+
             return $this->response
                 ->setStatusCode(400)
                 ->setJSON([
@@ -162,50 +183,143 @@ class Transfert extends BaseController
                 ]);
         }
 
-        $historiqueModel = new HistoriqueModel();
-
         $db = \Config\Database::connect();
 
         $db->transStart();
 
+        /*
+            Retrait du montant + frais chez l'expéditeur
+        */
         $compteModel->update($idSource, [
+
             "solde" => $compteSource["solde"] - $total
+
         ]);
 
-        $compteModel->update($compteDestinataire["id"], [
-            "solde" => $compteDestinataire["solde"] + $montant
-        ]);
+        foreach ($numerosValides as $numero) {
 
-        $historiqueModel->insert([
-            "montant" => $total,
-            "idTypeMouvement" => $type["id"],
-            "idSource" => $idSource,
-            "idDestinataire" => $compteDestinataire["id"],
-            "type" => "DEBIT",
-            "date" => date("Y-m-d H:i:s")
-        ]);
+            $destinataire = $compteModel->where("numero", $numero)->first();
 
-        $historiqueModel->insert([
-            "montant" => $montant,
-            "idTypeMouvement" => $type["id"],
-            "idSource" => $compteDestinataire["id"],
-            "idDestinataire" => $idSource,
-            "type" => "CREDIT",
-            "date" => date("Y-m-d H:i:s")
-        ]);
+            if ($destinataire == null) {
+                continue;
+            }
+
+            if ($destinataire["id"] == $idSource) {
+                continue;
+            }
+           
+            $compteModel->update($destinataire["id"], [
+                "solde" =>$destinataire["solde"] + $montantParPersonne
+            ]);
+
+            /*
+                Historique débit expéditeur
+            */
+$debitId = $historiqueModel->insert([ 
+
+                "montant" => $total,
+
+                "idTypeMouvement" => $type["id"],
+
+                "idSource" => $idSource,
+
+                "idDestinataire" => $destinataire["id"],
+
+                "type" => "DEBIT",
+
+                "date" => date("Y-m-d H:i:s")
+
+            ], true);
+            /*
+                Historique crédit destinataire
+            */
+            $creditId = $historiqueModel->insert([ 
+
+                "montant" => $montantParPersonne,
+
+                "idTypeMouvement" => $type["id"],
+
+                "idSource" => $idSource,
+
+                "idDestinataire" => $destinataire["id"],
+
+                "type" => "CREDIT",
+
+                "date" => date("Y-m-d H:i:s")
+
+            ], true);
+
+            $this->creerCommissionsPourNumero(
+                $commissionModel,
+                $operateurModel,
+                $creditId,
+                $numero,
+                $montantParPersonne
+            );
+
+        }
 
         $db->transComplete();
 
         if (!$db->transStatus()) {
+
             return $this->response
                 ->setStatusCode(500)
                 ->setJSON([
-                    "message" => "Une erreur est survenue lors du transfert."
+                    "message" => "Une erreur est survenue."
                 ]);
         }
 
         return $this->response->setJSON([
-            "message" => "Transfert effectué avec succès."
+
+            "message" =>
+                "Transfert effectué avec succès vers "
+                . count($numerosValides)
+                . " destinataire(s)."
         ]);
+    }
+
+    private function creerCommissionsPourNumero(
+        CommissionModel $commissionModel,
+        OperateurModel $operateurModel,
+        $idHistorique,
+        string $numeroDestinataire,
+        float $montant
+    ) {
+        $numeroNormalise = preg_replace('/\s+/', '', trim($numeroDestinataire));
+        $operateurs = $operateurModel->findAll();
+
+        foreach ($operateurs as $operateur) {
+            $prefix = trim((string) ($operateur['prefix'] ?? ''));
+
+            if ($prefix === '' || !str_starts_with($numeroNormalise, $prefix)) {
+                continue;
+            }
+
+            $tauxCommission = (float) ($operateur['commision'] ?? 0);
+            $montantCommission = $montant * ($tauxCommission / 100);
+
+            $commissionModel->insert([
+                'id_historique' => $idHistorique,
+                'id_operateur' => $operateur['id'],
+                'montant' => round($montantCommission, 2),
+                'numero_destinataire' => $numeroNormalise,
+            ]);
+        }
+    }
+
+    private function filtrerNumeroValide(array $numeros)
+    {
+        $valides = [];
+
+        foreach ($numeros as $numero) {
+            $numero = preg_replace('/\s+/', '', trim((string) $numero));
+
+            if (preg_match('/^0\d{2}\d{2}\d{3}\d{2}$/', $numero)) {
+                $valides[] = $numero;
+            }
+        }
+
+        return $valides;
     }
 }

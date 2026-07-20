@@ -55,9 +55,6 @@ class CreateHistoriqueTable extends Migration
         $this->forge->addForeignKey('idDestinataire', 'compte', 'id', 'SET NULL', 'SET NULL');
         
         $this->forge->createTable('historique');
-
-        // Contrainte CHECK pour DEBIT / CREDIT
-        $this->db->query("ALTER TABLE historique ADD CONSTRAINT chk_historique_type CHECK (type IN ('DEBIT', 'CREDIT'))");
     }
 
     public function down()

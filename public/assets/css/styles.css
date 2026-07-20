@@ -433,3 +433,63 @@ label.field-label{font-size:13px;font-weight:600;color:var(--gray-700);}
 .tx-amount.neg{color:var(--gray-900);}
 
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+
+.phone-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+
+.phone-row .input-prefix-wrap {
+    flex: 1;
+}
+
+
+.add-phone-btn {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+    border: none;
+
+    background: var(--primary);
+    color: white;
+
+    font-size: 26px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: 0.2s;
+}
+
+
+.add-phone-btn:hover {
+    opacity: 0.85;
+}
+
+
+.remove-phone-btn {
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 50%;
+    border: none;
+
+    background: var(--danger);
+    color:white;
+
+    font-size:22px;
+    cursor:pointer;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
