@@ -1,13 +1,8 @@
-CREATE TABLE bareme(
-    id INTEGER PRIMARY KEY,
-    montant_min INTEGER UNIQUE,
-    montant_max INTEGER UNIQUE,
-    frais REAL
-);
 
 CREATE TABLE compte(
     id INTEGER PRIMARY KEY,
     numero TEXT UNIQUE,
+    solde REAL
 );
 
 CREATE TABLE numeroPrefix(
@@ -20,6 +15,15 @@ CREATE TABLE typeMouvement(
     type TEXT UNIQUE
 );
 
+CREATE TABLE bareme(
+    id INTEGER PRIMARY KEY,
+    montant_min INTEGER,
+    montant_max INTEGER,
+    frais REAL,
+    id_type_mouvement INTEGER,
+    FOREIGN KEY(id_type_mouvement) REFERENCES typeMouvement(id)
+);
+
 CREATE TABLE historique (
     id INTEGER PRIMARY KEY,
     montant REAL NOT NULL,
@@ -27,6 +31,7 @@ CREATE TABLE historique (
     idSource INTEGER,
     idDestinataire INTEGER,
     type TEXT NOT NULL CHECK (type IN ('DEBIT', 'CREDIT')),
+    date DATETIME,
     FOREIGN KEY (idTypeMouvement) REFERENCES typeMouvement(id),
     FOREIGN KEY (idSource) REFERENCES compte(id),
     FOREIGN KEY (idDestinataire) REFERENCES compte(id)
