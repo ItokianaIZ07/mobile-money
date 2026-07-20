@@ -7,22 +7,29 @@ use CodeIgniter\Model;
 class NumeroPrefixModel extends Model
 {
     protected $table = 'numeroPrefix';
-    protected $primaryKey = 'id';
-    protected $allowedFields = [
-        'prefix'
-    ];
     protected $useTimestamps = false;
     protected $returnType       = 'array';
 
-    protected $validationRules = [
-        'prefix' => 'required|min_length[3]|max_length[3]'
+    protected $allowedFields = [
+        'prefix',
+        'is_own',
+        'nom_operateur',
+        'commission_pct'
     ];
 
-    protected $validationMessages = [
-        'prefix' => [
-            'required' => 'Le prefixe est obligatoire',
-            'min_length' => 'Minimum 3 caractères',
-            'max_length' => 'Maximum 3 caractères'
-        ]
-    ];
+    public function getOwnPrefixes(): array
+    {
+        return $this->where('is_own', true)->findAll();
+    }
+
+    public function getOtherPrefixes(): array
+    {
+        return $this->where('is_own', false)->findAll();
+    }
+
+    public function findByNumero(string $numero): ?array
+    {
+        $prefix3 = substr($numero, 0, 3);
+        return $this->where('prefix', $prefix3)->first();
+    }
 }

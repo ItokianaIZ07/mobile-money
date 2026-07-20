@@ -10,8 +10,32 @@ class AppSeeder extends Seeder
     {
         // 1. Seed numeroPrefix
         $prefixData = [
-            ['prefix' => '031']
+            [
+                'prefix' => '031',
+                'is_own' => 1,
+                'nom_operateur' => null,
+                'commission_pct' => null,
+            ],
+            [
+                'prefix' => '032',
+                'is_own' => 0,
+                'nom_operateur' => 'Orange Money',
+                'commission_pct' => 2.50,
+            ],
+            [
+                'prefix' => '033',
+                'is_own' => 0,
+                'nom_operateur' => 'Airtel Money',
+                'commission_pct' => 2.00,
+            ],
+            [
+                'prefix' => '034',
+                'is_own' => 0,
+                'nom_operateur' => 'MVola',
+                'commission_pct' => 1.75,
+            ],
         ];
+
         $this->db->table('numeroPrefix')->insertBatch($prefixData);
 
         // 2. Seed typeMouvement
@@ -58,38 +82,67 @@ class AppSeeder extends Seeder
         // 5. Seed historique (4 transactions avec des dates distinctes)
         $historiqueData = [
             [
-                'montant'         => 50000,
+                'montant' => 50000,
                 'idTypeMouvement' => 1, // dépot
-                'idSource'        => null,
-                'idDestinataire'  => 1,
-                'type'            => 'CREDIT',
-                'date'            => '2026-07-20 08:00:00' // Premier mouvement : Dépôt le matin
+                'idSource' => null,
+                'idDestinataire' => 1,
+                'type' => 'CREDIT',
+                'date' => '2026-07-20 08:00:00' // Premier mouvement : Dépôt le matin
             ],
             [
-                'montant'         => 10000,
+                'montant' => 10000,
                 'idTypeMouvement' => 2, // retrait (frais : 200)
-                'idSource'        => 1,
-                'idDestinataire'  => null,
-                'type'            => 'DEBIT',
-                'date'            => '2026-07-20 10:15:00' // Deuxième mouvement : Retrait un peu plus tard
+                'idSource' => 1,
+                'idDestinataire' => null,
+                'type' => 'DEBIT',
+                'date' => '2026-07-20 10:15:00' // Deuxième mouvement : Retrait un peu plus tard
             ],
             [
-                'montant'         => 15000,
+                'montant' => 15000,
                 'idTypeMouvement' => 3, // transfert sortant (frais : 200)
-                'idSource'        => 1,
-                'idDestinataire'  => 2,
-                'type'            => 'DEBIT',
-                'date'            => '2026-07-20 14:30:00' // Troisième mouvement : Transfert (Débit Émetteur)
+                'idSource' => 1,
+                'idDestinataire' => 2,
+                'type' => 'DEBIT',
+                'date' => '2026-07-20 14:30:00' // Troisième mouvement : Transfert (Débit Émetteur)
             ],
             [
                 'montant' => 15000,
                 'idTypeMouvement' => 3, // transfert entrant
-                'idSource'        => 1,
-                'idDestinataire'  => 2,
-                'type'            => 'CREDIT',
-                'date'            => '2026-07-20 14:30:00' // Même instant : Transfert (Crédit Récepteur)
+                'idSource' => 1,
+                'idDestinataire' => 2,
+                'type' => 'CREDIT',
+                'date' => '2026-07-20 14:30:00' // Même instant : Transfert (Crédit Récepteur)
             ],
         ];
         $this->db->table('historique')->insertBatch($historiqueData);
+
+        $operateurs = [
+            [
+                'id' => 1,
+                'nom' => 'MoneyLink',
+                'commission_pct' => 0,
+                'actif' => 1
+            ],
+            [
+                'id' => 2,
+                'nom' => 'Orange Money',
+                'commission_pct' => 2.5,
+                'actif' => 1
+            ],
+            [
+                'id' => 3,
+                'nom' => 'Airtel Money',
+                'commission_pct' => 2,
+                'actif' => 1
+            ],
+            [
+                'id' => 4,
+                'nom' => 'MVola',
+                'commission_pct' => 1.75,
+                'actif' => 1
+            ]
+        ];
+
+        $this->db->table('operateur')->insertBatch($operateurs);
     }
 }
