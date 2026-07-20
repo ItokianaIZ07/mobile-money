@@ -7,6 +7,8 @@ use App\Models\HistoriqueModel;
 use App\Models\CompteModel;
 use App\Models\CommissionModel;
 use App\Models\OperateurModel;
+use App\Models\NumeroPrefixModel;
+use App\Models\PrefixModel;
 
 class Transfert extends BaseController
 {
@@ -123,6 +125,10 @@ class Transfert extends BaseController
 
         $commissionModel = new CommissionModel();
 
+        $prefixModel = new PrefixModel();
+        $prefixes = $prefixModel->findAll();
+        $prefixValues = array_column($prefixes, 'prefix');
+
         $idSource = session()->get("idUtilisateur");
 
         $compteSource = $compteModel->find($idSource);
@@ -185,93 +191,136 @@ class Transfert extends BaseController
 
         $db = \Config\Database::connect();
 
-        $db->transStart();
+        try {
+            $db->transStart();
 
-        /*
-            Retrait du montant + frais chez l'expéditeur
-        */
-        $compteModel->update($idSource, [
-
-            "solde" => $compteSource["solde"] - $total
-
-        ]);
-
-        foreach ($numerosValides as $numero) {
-
-            $destinataire = $compteModel->where("numero", $numero)->first();
-
-            if ($destinataire == null) {
-                continue;
-            }
-
-            if ($destinataire["id"] == $idSource) {
-                continue;
-            }
-           
-            $compteModel->update($destinataire["id"], [
-                "solde" =>$destinataire["solde"] + $montantParPersonne
+            /*
+                Retrait du montant + frais chez l'expéditeur
+            */
+            $updateResult = $compteModel->update($idSource, [
+                "solde" => $compteSource["solde"] - $total
             ]);
 
-            /*
-                Historique débit expéditeur
-            */
-$debitId = $historiqueModel->insert([ 
+            if ($updateResult === false) {
+                throw new \RuntimeException("Erreur lors du débit du compte source: " . json_encode($compteModel->errors()));
+            }
 
-                "montant" => $total,
+            foreach ($numerosValides as $numero) {
+                $numeroNormalise = preg_replace('/\s+/', '', trim((string) $numero));
 
-                "idTypeMouvement" => $type["id"],
+                // Determine if the recipient is in the same operator (internal prefix)
+                $isInternal = false;
+                foreach ($prefixValues as $pref) {
+                    if (str_starts_with($numeroNormalise, $pref)) {
+                        $isInternal = true;
+                        break;
+                    }
+                }
 
-                "idSource" => $idSource,
+                if ($isInternal) {
+                    $destinataire = $compteModel->where("numero", $numeroNormalise)->first();
 
-                "idDestinataire" => $destinataire["id"],
+                    if ($destinataire == null) {
+                        continue;
+                    }
 
-                "type" => "DEBIT",
+                    if ($destinataire["id"] == $idSource) {
+                        continue;
+                    }
+                   
+                    $updateResult = $compteModel->update($destinataire["id"], [
+                        "solde" => $destinataire["solde"] + $montantParPersonne
+                    ]);
 
-                "date" => date("Y-m-d H:i:s")
+                    if ($updateResult === false) {
+                        throw new \RuntimeException("Erreur lors du crédit du compte destinataire: " . json_encode($compteModel->errors()));
+                    }
 
-            ], true);
-            /*
-                Historique crédit destinataire
-            */
-            $creditId = $historiqueModel->insert([ 
+                    /*
+                        Historique débit expéditeur
+                    */
+                    $debitId = $historiqueModel->insert([ 
+                        "montant" => $total,
+                        "idTypeMouvement" => $type["id"],
+                        "idSource" => $idSource,
+                        "idDestinataire" => $destinataire["id"],
+                        "type" => "DEBIT",
+                        "date" => date("Y-m-d H:i:s")
+                    ], true);
 
-                "montant" => $montantParPersonne,
+                    if ($debitId === false) {
+                        throw new \RuntimeException("Erreur lors de l'insertion de l'historique de débit: " . json_encode($historiqueModel->errors()));
+                    }
 
-                "idTypeMouvement" => $type["id"],
+                    /*
+                        Historique crédit destinataire
+                    */
+                    $creditId = $historiqueModel->insert([ 
+                        "montant" => $montantParPersonne,
+                        "idTypeMouvement" => $type["id"],
+                        "idSource" => $idSource,
+                        "idDestinataire" => $destinataire["id"],
+                        "type" => "CREDIT",
+                        "date" => date("Y-m-d H:i:s")
+                    ], true);   
 
-                "idSource" => $idSource,
+                    if ($creditId === false) {
+                        throw new \RuntimeException("Erreur lors de l'insertion de l'historique de crédit: " . json_encode($historiqueModel->errors()));
+                    }
 
-                "idDestinataire" => $destinataire["id"],
+                    $this->creerCommissionsPourNumero(
+                        $commissionModel,
+                        $operateurModel,
+                        $creditId,
+                        $numeroNormalise,
+                        $montantParPersonne
+                    );
+                } else {
+                    /*
+                        Pour un opérateur externe :
+                        - L'id destinataire dans l'historique est NULL.
+                        - Pas de crédit de compte interne.
+                        - Une commission est calculée et insérée.
+                    */
+                    $debitId = $historiqueModel->insert([ 
+                        "montant" => $total,
+                        "idTypeMouvement" => $type["id"],
+                        "idSource" => $idSource,
+                        "idDestinataire" => null,
+                        "type" => "DEBIT",
+                        "date" => date("Y-m-d H:i:s")
+                    ], true);
 
-                "type" => "CREDIT",
+                    if ($debitId === false) {
+                        throw new \RuntimeException("Erreur lors de l'insertion de l'historique de débit externe: " . json_encode($historiqueModel->errors()));
+                    }
 
-                "date" => date("Y-m-d H:i:s")
+                    $this->creerCommissionsPourNumero(
+                        $commissionModel,
+                        $operateurModel,
+                        $debitId,
+                        $numeroNormalise,
+                        $montantParPersonne
+                    );
+                }
+            }
 
-            ], true);
+            $db->transComplete();
 
-            $this->creerCommissionsPourNumero(
-                $commissionModel,
-                $operateurModel,
-                $creditId,
-                $numero,
-                $montantParPersonne
-            );
+            if (!$db->transStatus()) {
+                throw new \RuntimeException("La transaction SQL a échoué.");
+            }
 
-        }
-
-        $db->transComplete();
-
-        if (!$db->transStatus()) {
-
+        } catch (\Exception $e) {
+            $db->transRollback();
             return $this->response
                 ->setStatusCode(500)
                 ->setJSON([
-                    "message" => "Une erreur est survenue."
+                    "message" => "Une erreur est survenue : " . $e->getMessage()
                 ]);
         }
 
         return $this->response->setJSON([
-
             "message" =>
                 "Transfert effectué avec succès vers "
                 . count($numerosValides)
@@ -287,6 +336,11 @@ $debitId = $historiqueModel->insert([
         float $montant
     ) {
         $numeroNormalise = preg_replace('/\s+/', '', trim($numeroDestinataire));
+        
+        $prefixModel = new PrefixModel();
+        $prefixes = $prefixModel->findAll();
+        $prefixValues = array_column($prefixes, 'prefix');
+
         $operateurs = $operateurModel->findAll();
 
         foreach ($operateurs as $operateur) {
@@ -296,15 +350,23 @@ $debitId = $historiqueModel->insert([
                 continue;
             }
 
+            if (in_array($prefix, $prefixValues, true)) {
+                continue;
+            }
+
             $tauxCommission = (float) ($operateur['commision'] ?? 0);
             $montantCommission = $montant * ($tauxCommission / 100);
 
-            $commissionModel->insert([
+            $inserted = $commissionModel->insert([
                 'id_historique' => $idHistorique,
                 'id_operateur' => $operateur['id'],
                 'montant' => round($montantCommission, 2),
                 'numero_destinataire' => $numeroNormalise,
             ]);
+
+            if ($inserted === false) {
+                throw new \RuntimeException("Erreur lors de l'insertion de la commission: " . json_encode($commissionModel->errors()));
+            }
         }
     }
 
