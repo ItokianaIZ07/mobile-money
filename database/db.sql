@@ -27,6 +27,7 @@ CREATE TABLE historique (
     idSource INTEGER,
     idDestinataire INTEGER,
     type TEXT NOT NULL CHECK (type IN ('DEBIT', 'CREDIT')),
+    date TEXT,
     FOREIGN KEY (idTypeMouvement) REFERENCES typeMouvement(id),
     FOREIGN KEY (idSource) REFERENCES compte(id),
     FOREIGN KEY (idDestinataire) REFERENCES compte(id)
