@@ -1,9 +1,3 @@
-CREATE TABLE bareme(
-    id INTEGER PRIMARY KEY,
-    montant_min INTEGER UNIQUE,
-    montant_max INTEGER UNIQUE,
-    frais REAL
-);
 
 CREATE TABLE compte(
     id INTEGER PRIMARY KEY,
@@ -19,6 +13,15 @@ CREATE TABLE numeroPrefix(
 CREATE TABLE typeMouvement(
     id INTEGER PRIMARY KEY,
     type TEXT UNIQUE
+);
+
+CREATE TABLE bareme(
+    id INTEGER PRIMARY KEY,
+    montant_min INTEGER,
+    montant_max INTEGER,
+    frais REAL,
+    id_type_mouvement INTEGER,
+    FOREIGN KEY(id_type_mouvement) REFERENCES typeMouvement(id)
 );
 
 CREATE TABLE historique (

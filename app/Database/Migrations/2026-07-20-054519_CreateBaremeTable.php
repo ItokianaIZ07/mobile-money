@@ -15,15 +15,21 @@ class CreateBaremeTable extends Migration
                 'unsigned'       => true,
                 'auto_increment' => true,
             ],
+            'id_type_mouvement' => [
+                'type'       => 'INT',
+                'constraint' => 11,
+                'unsigned'   => true,
+                'null'       => true,
+            ],
             'montant_min' => [
                 'type'       => 'INT',
                 'constraint' => 11,
-                'unique'     => true,
+                'unique'     => false,
             ],
             'montant_max' => [
                 'type'       => 'INT',
                 'constraint' => 11,
-                'unique'     => true,
+                'unique'     => false,
             ],
             'frais' => [
                 'type' => 'DOUBLE',

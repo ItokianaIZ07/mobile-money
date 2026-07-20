@@ -15,4 +15,7 @@ $routes->group("/client/", function($routes){
     $routes->get("logout", "Compte::logout");
     $routes->get("depot", "Depot::index");
     $routes->post("depot", "Depot::depose");
+    $routes->get("retrait", "Retrait::index");
+    $routes->post("retrait/api-frais", "Retrait::frais");
+    $routes->post("retrait", "Retrait::retrait");
 });
