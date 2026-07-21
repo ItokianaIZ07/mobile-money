@@ -78,6 +78,7 @@ class AppSeeder extends Seeder
             ['id' => 2, 'numero' => '0310000002', 'solde' => 15000.0],
             ['id' => 3, 'numero' => '0320000001', 'solde' => 10000.0],
             ['id' => 4, 'numero' => '0340000001', 'solde' => 5000.0],
+            ['id' => 5, 'numero' => '0310000003', 'solde' => 15000.0],
         ];
         $this->db->table('compte')->insertBatch($compteData);
 
@@ -85,11 +86,11 @@ class AppSeeder extends Seeder
         $historiqueData = [
             [
                 'montant' => 50000,
-                'idTypeMouvement' => 1, // dépot
+                'idTypeMouvement' => 1, // dépôt
                 'idSource' => null,
                 'idDestinataire' => 1,
                 'type' => 'CREDIT',
-                'date' => '2026-07-20 08:00:00' // Premier mouvement : Dépôt le matin
+                'date' => '2026-07-20 08:00:00'
             ],
             [
                 'montant' => 10000,
@@ -97,23 +98,31 @@ class AppSeeder extends Seeder
                 'idSource' => 1,
                 'idDestinataire' => null,
                 'type' => 'DEBIT',
-                'date' => '2026-07-20 10:15:00' // Deuxième mouvement : Retrait un peu plus tard
+                'date' => '2026-07-20 10:15:00'
             ],
             [
                 'montant' => 15000,
-                'idTypeMouvement' => 3, // transfert sortant (frais : 200)
+                'idTypeMouvement' => 3, // transfert sortant interne (frais : 200)
                 'idSource' => 1,
                 'idDestinataire' => 2,
                 'type' => 'DEBIT',
-                'date' => '2026-07-20 14:30:00' // Troisième mouvement : Transfert (Débit Émetteur)
+                'date' => '2026-07-20 14:30:00'
             ],
             [
                 'montant' => 15000,
-                'idTypeMouvement' => 3, // transfert entrant
+                'idTypeMouvement' => 3, // transfert entrant interne
                 'idSource' => 1,
                 'idDestinataire' => 2,
                 'type' => 'CREDIT',
-                'date' => '2026-07-20 14:30:00' // Même instant : Transfert (Crédit Récepteur)
+                'date' => '2026-07-20 14:30:00'
+            ],
+            [
+                'montant' => 25000,
+                'idTypeMouvement' => 4, // transfert vers autre opérateur (frais : 500)
+                'idSource' => 1,
+                'idDestinataire' => null,
+                'type' => 'DEBIT',
+                'date' => '2026-07-20 16:45:00'
             ],
         ];
         $this->db->table('historique')->insertBatch($historiqueData);
@@ -128,8 +137,7 @@ class AppSeeder extends Seeder
 
         // 7. Seed commission
         $commissionData = [
-            ['id' => 1, 'id_historique' => 3, 'id_operateur' => 1, 'montant' => 750.0, 'numero_destinataire' => '0310000002'],
-            ['id' => 2, 'id_historique' => 4, 'id_operateur' => 1, 'montant' => 750.0, 'numero_destinataire' => '0310000002'],
+            ['id' => 1, 'id_historique' => 4, 'id_operateur' => 3, 'montant' => 750.0, 'numero_destinataire' => '0340000002'],
         ];
         $this->db->table('commission')->insertBatch($commissionData);
     }
