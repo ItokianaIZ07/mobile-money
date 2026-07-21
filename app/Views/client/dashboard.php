@@ -78,14 +78,14 @@ function formatNumero($numero)
           <div class="acct">+261 <?= formatNumero($numero) ?> · MyOpérateur</div>
         </div>
         <div class="actions">
-          <a class="btn btn-on-brand" href="history.html">Voir l'historique</a>
-          <a class="btn" style="background:var(--white);color:var(--primary-darker);" href="transfer.html">Envoyer de
+          <a class="btn btn-on-brand" href="/client/historique">Voir l'historique</a>
+          <a class="btn" style="background:var(--white);color:var(--primary-darker);" href="/client/transfert">Envoyer de
             l'argent</a>
         </div>
       </div>
 
       <div class="quick-actions">
-        <a class="qa-card" href="deposit.html" style="text-decoration:none;">
+        <a class="qa-card" href="/client/depot" style="text-decoration:none;">
           <span class="qa-icon" style="background:var(--secondary-lighter);color:var(--secondary-dark);">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 19V5M5 12l7-7 7 7" />
@@ -96,7 +96,7 @@ function formatNumero($numero)
             <div class="qa-desc">Ajouter de l'argent à votre compte</div>
           </div>
         </a>
-        <a class="qa-card" href="withdrawal.html" style="text-decoration:none;">
+        <a class="qa-card" href="/client/retrait" style="text-decoration:none;">
           <span class="qa-icon" style="background:var(--warning-light);color:#92400E;">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 5v14M19 12l-7 7-7-7" />
@@ -107,7 +107,7 @@ function formatNumero($numero)
             <div class="qa-desc">Prendre de l'argent de votre compte</div>
           </div>
         </a>
-        <a class="qa-card" href="transfer.html" style="text-decoration:none;">
+        <a class="qa-card" href="/client/transfert" style="text-decoration:none;">
           <span class="qa-icon" style="background:var(--primary-lighter);color:var(--primary);">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M17 3l4 4-4 4M21 7H9M7 21l-4-4 4-4M3 17h12" />
@@ -118,7 +118,7 @@ function formatNumero($numero)
             <div class="qa-desc">Transferer de l'argent</div>
           </div>
         </a>
-        <a class="qa-card" href="history.html" style="text-decoration:none;">
+        <a class="qa-card" href="/client/historique" style="text-decoration:none;">
           <span class="qa-icon" style="background:var(--gray-100);color:var(--gray-600);">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="9" />
@@ -135,7 +135,7 @@ function formatNumero($numero)
       <div class="card card-pad">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--sp-2);">
           <h2 class="section-title">Transaction récente</h2>
-          <a class="btn btn-ghost btn-sm" href="history.html">Voir tout</a>
+          <a class="btn btn-ghost btn-sm" href="/client/historique">Voir tout</a>
         </div>
 
         <?php foreach ($historiques as $h) { ?>

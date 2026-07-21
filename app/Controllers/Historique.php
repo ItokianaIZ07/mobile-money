@@ -60,9 +60,9 @@ class Historique extends BaseController
                 "description" => $description,
             ];
 
-            if ($this->matchesFilters($entry, $type, $period)) {
+            // if ($this->matchesFilters($entry, $type, $period)) {
                 $data[] = $entry;
-            }
+            // }
         }
 
         return $data;
