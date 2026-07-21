@@ -140,5 +140,10 @@ class AppSeeder extends Seeder
             ['id' => 1, 'id_historique' => 4, 'id_operateur' => 3, 'montant' => 750.0, 'numero_destinataire' => '0340000002'],
         ];
         $this->db->table('commission')->insertBatch($commissionData);
+
+        $promotionData = [
+            ['id' => 1, 'pourcentage' => 10]
+        ];
+        $this->db->table('promotion')->insertBatch($promotionData);
     }
 }

@@ -9,6 +9,7 @@ use App\Models\CommissionModel;
 use App\Models\OperateurModel;
 use App\Models\NumeroPrefixModel;
 use App\Models\PrefixModel;
+use App\Models\PromotionModel;
 
 class Transfert extends BaseController
 {
@@ -125,6 +126,8 @@ class Transfert extends BaseController
 
         $commissionModel = new CommissionModel();
 
+        $promotionModel = new PromotionModel();
+
         $prefixModel = new PrefixModel();
         $prefixes = $prefixModel->findAll();
         $prefixValues = array_column($prefixes, 'prefix');
@@ -178,6 +181,7 @@ class Transfert extends BaseController
 
         $frais = (float) $bareme["frais"];
 
+
         $total = $montant + $frais;
 
         if ($compteSource["solde"] < $total) {
@@ -197,6 +201,9 @@ class Transfert extends BaseController
             /*
                 Retrait du montant + frais chez l'expéditeur
             */
+            
+            $total = $montant + $this->formatFrais($frais, $promotionModel);
+
             $updateResult = $compteModel->update($idSource, [
                 "solde" => $compteSource["solde"] - $total
             ]);
@@ -227,6 +234,8 @@ class Transfert extends BaseController
                     if ($destinataire["id"] == $idSource) {
                         continue;
                     }
+
+                    
                    
                     $updateResult = $compteModel->update($destinataire["id"], [
                         "solde" => $destinataire["solde"] + $montantParPersonne
@@ -383,5 +392,13 @@ class Transfert extends BaseController
         }
 
         return $valides;
+    }
+
+    private function formatFrais($frais, $model){
+        $promotion = $model->select("pourcentage")->where("id", 1)->first();
+        if(count($promotion) > 0){
+            $frais = $frais - ($frais * ($promotion["pourcentage"] / 100));
+        }
+        return $frais;
     }
 }

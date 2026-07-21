@@ -36,3 +36,8 @@ CREATE TABLE historique (
     FOREIGN KEY (idSource) REFERENCES compte(id),
     FOREIGN KEY (idDestinataire) REFERENCES compte(id)
 );
+
+CREATE TABLE promotion (
+    id INTEGER PRIMARY KEY,
+    pourcentage INTEGER
+);
