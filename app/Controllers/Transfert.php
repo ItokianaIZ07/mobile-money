@@ -10,6 +10,7 @@ use App\Models\OperateurModel;
 use App\Models\NumeroPrefixModel;
 use App\Models\PrefixModel;
 use App\Models\PromotionModel;
+use App\Models\EpargneModel;
 
 class Transfert extends BaseController
 {
@@ -71,6 +72,7 @@ class Transfert extends BaseController
     {
         $data = $this->request->getJSON();
 
+        $idSource = session()->get("idUtilisateur");
 
         if ($data == null || !isset($data->numeros) || !isset($data->montant)) {
 
@@ -112,6 +114,24 @@ class Transfert extends BaseController
         /*
             Montant par destinataire
         */
+        $epargneModel = new EpargneModel();
+        $epargnePct = $epargneModel->select("epargne_pct")
+            ->where("id_compte", $idSource)
+            ->first();
+        $epargneId = $epargneModel->select("id")
+            ->where("id_compte", $idSource)
+            ->first();
+        $epargneSolde = $epargneModel->select("epargne_solde")
+            ->where("id_compte", $idSource)
+            ->first();
+        $montantEpargne = $montant * ($epargnePct["epargne_pct"] / 100);
+        $montant = $montant - $montantEpargne;
+
+        $montantEpargne = $montantEpargne + $epargneSolde["epargne_solde"];
+        $epargneModel->update($epargneId["id"], [
+                'epargne_solde' => $montantEpargne,
+            ]);
+        
         $montantParPersonne = $montant / count($numerosValides);
 
         $compteModel = new CompteModel();
@@ -131,8 +151,6 @@ class Transfert extends BaseController
         $prefixModel = new PrefixModel();
         $prefixes = $prefixModel->findAll();
         $prefixValues = array_column($prefixes, 'prefix');
-
-        $idSource = session()->get("idUtilisateur");
 
         $compteSource = $compteModel->find($idSource);
 

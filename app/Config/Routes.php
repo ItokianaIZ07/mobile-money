@@ -23,6 +23,8 @@ $routes->group("/client/", function($routes){
     $routes->get("transfert", "Transfert::index");
     $routes->post("transfert/api-frais", "Transfert::frais");
     $routes->post("transfert", "Transfert::transfert");
+    $routes->get("epargne", "EpargneController::index");
+    $routes->post("epargne/create", "EpargneController::create");
 });
 $routes->group('operator', function ($routes) {
     $routes->get(
