@@ -6,7 +6,14 @@ use CodeIgniter\Model;
 
 class PrefixModel extends Model
 {
-    protected $table            = 'numeroPrefix';
+    protected $table            = 'prefix';
     protected $primaryKey       = 'id';
-    protected $allowedFields    = ['prefix'];
+
+    protected $allowedFields    = [
+        'prefix',
+        'id_operateur'
+    ];
+
+    protected $returnType       = 'array';
+    protected $useTimestamps    = false;
 }

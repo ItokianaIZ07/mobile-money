@@ -52,18 +52,17 @@ document.addEventListener("DOMContentLoaded", ()=>{
         openModal('modal-deposit-confirm');
         e.stopPropagation();
     });
-
     confirmButton.addEventListener("click", async ()=>{
         const data =  {"montant": parseFloat(depot.value)};
-        const response = await fetch("/client/depot/", {
+        const response = await fetch("/client/depot", {
             method: "POST",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data)
         });
         const result = await response.json();
         alert(result.message);
         if(result.success){
-            solde.textContent = `Ar ${formatMontant(result.nouveauSolde)}`
+            solde.textContent = `Ar ${formatMontant(result.nouveauSolde)}`;
         }
     });
-
 });

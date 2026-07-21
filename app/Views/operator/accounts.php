@@ -32,8 +32,8 @@
                         <rect x="3" y="16" width="7" height="5" rx="1.5" />
                     </svg>Dashboard</a>
                 <div class="nav-section-label">Configuration</div>
-                <a class="op-nav-item" href="/operator/prefixes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2">
+                <a class="op-nav-item" href="/operator/prefixes"><svg width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M4 4h16v4H4zM4 12h10v4H4zM4 20h6v0H4z" />
                     </svg>Prefix Management</a>
                 <a class="op-nav-item" href="/operator/operations"><svg width="18" height="18" viewBox="0 0 24 24"
@@ -50,8 +50,8 @@
                         <path d="M22 21v-1.5a4.5 4.5 0 0 0-3-4.24" />
                     </svg>Client Accounts</a>
                 <div class="nav-section-label">Reports</div>
-                <a class="op-nav-item" href="/operator/revenue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2">
+                <a class="op-nav-item" href="/operator/revenue"><svg width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M3 3v18h18" />
                         <path d="M7 15l4-5 3 3 5-7" />
                     </svg>Revenue Statistics</a>
@@ -161,34 +161,24 @@
                             </tr>
                         </thead>
                         <tbody id="accounts-tbody">
-
                             <?php foreach ($comptes as $c): ?>
                                 <tr>
-                                    <td>
-                                        <?= esc($c['numero']) ?>
-                                    </td>
-                                    <td>
-                                        Ar <?= number_format($c['solde'], 0, ',', ' ') ?>
-                                    </td>
+                                    <td><?= esc($c['numero']) ?></td>
+                                    <td>Ar <?= number_format($c['solde'], 0, ',', ' ') ?></td>
                                     <td>
                                         <span class="badge badge-success">
-                                            <span class="badge-dot"></span>
-                                            Active
+                                            <span class="badge-dot"></span>Active
                                         </span>
                                     </td>
-                                    <td>
-                                        <?= $c['date'] ?? 'Aucune transaction' ?>
+                                    <td><?= isset($c['date_mouvement']) ? date('d M Y H:i', strtotime($c['date_mouvement'])) : 'Aucune transaction' ?>
                                     </td>
                                     <td>
                                         <div class="row-actions">
-                                            <button class="btn btn-ghost btn-sm">
-                                                View
-                                            </button>
+                                            <button class="btn btn-ghost btn-sm">View</button>
                                         </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
-
                         </tbody>
                     </table>
                     <div class="pagination">

@@ -6,23 +6,24 @@ use CodeIgniter\Model;
 
 class TypeMouvementModel extends Model
 {
-    protected $table = 'typeMouvement';
-    protected $primaryKey = 'id';
+    protected $table            = 'type_mouvement';
+    protected $primaryKey       = 'id';
 
-
-
-    protected $allowedFields = [
-        'type'
+    protected $allowedFields    = [
+        'nom'
     ];
 
+    protected $returnType       = 'array';
+    protected $useTimestamps    = false;
+
     protected $validationRules = [
-        'type' => 'required|max_length[255]'
+        'nom' => 'required|max_length[100]'
     ];
 
     protected $validationMessages = [
-        'type' => [
-            'required' => 'Le type de mouvement est obligatoire.',
-            'max_length' => 'Le type de mouvement ne doit pas dépasser 255 caractères.'
+        'nom' => [
+            'required'   => 'Le nom du mouvement est obligatoire.',
+            'max_length' => 'Le nom du mouvement ne doit pas dépasser 100 caractères.'
         ]
     ];
 }

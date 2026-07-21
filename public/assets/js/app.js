@@ -6,38 +6,58 @@
 const APP_BASE_URL = (window.APP_BASE_URL || '/').replace(/\/$/, '') + '/';
 
 /* ============================================================
-   MODALS
+   MODALS (génériques)
 ============================================================ */
-function openModal(id){
-  const ov = document.getElementById('modal-overlay-'+id.replace('modal-',''));
-  if(ov) ov.classList.add('open');
+function openModal(id) {
+  const ov = document.getElementById('modal-overlay-' + id.replace('modal-', ''));
+  if (ov) ov.classList.add('open');
 }
-function openAddPrefixModal() {
-    resetPrefixForm();
-    openModal('modal-prefix');
+function closeModal(id) {
+  const ov = document.getElementById('modal-overlay-' + id.replace('modal-', ''));
+  if (ov) ov.classList.remove('open');
 }
-function closeModal(id){
-  const ov = document.getElementById('modal-overlay-'+id.replace('modal-',''));
-  if(ov) ov.classList.remove('open');
-}
-document.addEventListener('DOMContentLoaded', ()=>{
-  document.querySelectorAll('.modal-overlay').forEach(ov=>{
-    ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('open'); });
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
   });
 });
 
-function toggleOtherFields(isOwn) {
-  document.getElementById('other-operator-fields').style.display = isOwn === '0' ? 'block' : 'none';
+/* ============================================================
+   BARÈME (Operation Types)
+============================================================ */
+function openEditBareme(id, min, max, frais) {
+  const form = document.getElementById('bareme-edit-form');
+  form.action = APP_BASE_URL + 'operator/operations/updateBareme/' + id;
+  document.getElementById('edit-montant-min').value = min;
+  document.getElementById('edit-montant-max').value = max;
+  document.getElementById('edit-frais').value = frais;
+  openModal('modal-optype-edit');
 }
 
-function editPrefix(id, prefix, isOwn, nomOperateur, commissionPct) {
+/* ============================================================
+   PREFIX MANAGEMENT
+   Le formulaire (vue operator/prefixes) n'a que 2 champs :
+   "prefix" et "id_operateur" (id numérique, nullable pour un
+   préfixe qui appartient à NOTRE opérateur). Il n'y a pas de champ
+   "is_own"/"commission" dans ce formulaire : la commission est
+   portée par la table operateur, pas par prefix. Une ancienne
+   version de ce fichier redéfinissait ces fonctions (et même
+   `const PrefixTable`) une seconde fois avec des champs qui
+   n'existent pas dans la vue, ce qui cassait TOUT app.js
+   (SyntaxError sur la redéclaration de PrefixTable => plus aucun
+   script de cette page ne s'exécutait, sur AUCUNE page opérateur).
+   Cette version supprime ce doublon.
+============================================================ */
+function openAddPrefixModal() {
+  resetPrefixForm();
+  openModal('modal-prefix');
+}
+
+function editPrefix(id, prefix, idOperateur) {
   document.getElementById('prefix-form').action = APP_BASE_URL + 'operator/prefixes/update/' + id;
   document.getElementById('prefix-id').value = id;
   document.getElementById('prefix-input').value = prefix;
-  document.getElementById('prefix-is-own').value = isOwn;
-  document.getElementById('prefix-operateur').value = nomOperateur || '';
-  document.getElementById('prefix-commission').value = commissionPct || '';
-  toggleOtherFields(String(isOwn));
+  document.getElementById('prefix-operateur').value = idOperateur ?? '';
   document.getElementById('prefix-modal-title').textContent = 'Edit Prefix';
   openModal('modal-prefix');
 }
@@ -48,42 +68,11 @@ function resetPrefixForm() {
   form.action = APP_BASE_URL + 'operator/prefixes/create';
   document.getElementById('prefix-id').value = '';
   document.getElementById('prefix-input').value = '';
-  document.getElementById('prefix-is-own').value = '1';
   document.getElementById('prefix-operateur').value = '';
-  document.getElementById('prefix-commission').value = '';
-  toggleOtherFields('1');
   document.getElementById('prefix-modal-title').textContent = 'Add Prefix';
 }
 
-/* ============================================================
-   TOASTS
-============================================================ */
-function showToast(type,title,msg){
-  const stack = document.getElementById('toast-stack');
-  if(!stack) return;
-  const el = document.createElement('div');
-  el.className = 'toast ' + type;
-  el.innerHTML = '<svg class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'+
-    (type==='success' ? '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>') +
-    '</svg><div><div class="toast-title">'+title+'</div><div class="toast-msg">'+msg+'</div></div><button class="toast-close" onclick="this.parentElement.remove()">\u2715</button>';
-  stack.appendChild(el);
-  setTimeout(()=>{ if(el.parentElement) el.remove(); }, 5000);
-}
-
-/* ============================================================
-   DROPDOWN (header user menu)
-============================================================ */
-function toggleDropdown(id){
-  const el = document.getElementById('dd-'+id);
-  if(el) el.classList.toggle('open');
-}
-document.addEventListener('click', e=>{
-  if(!e.target.closest('.dropdown')) document.querySelectorAll('.dropdown-menu').forEach(m=>m.classList.remove('open'));
-});
-
-/* ============================================================
-   PREFIX SEARCH / PAGINATION / EMPTY STATE (Prefix Management page)
-============================================================ */
+/* Recherche / pagination simple sur le tableau des préfixes */
 const PrefixTable = (function () {
   const PAGE_SIZE = 8;
   let currentPage = 1;
@@ -105,12 +94,11 @@ const PrefixTable = (function () {
 
     const table = document.getElementById('prefix-table');
     const empty = document.getElementById('prefix-empty');
-    const pageInfo = document.getElementById('page-info');
-    const pageNav = document.getElementById('page-nav');
+    const pageInfo = document.getElementById('prefix-page-info');
+    const pageNav = document.getElementById('prefix-page-nav');
 
     const allRows = getAllRows();
     const filtered = getFilteredRows();
-
     allRows.forEach(r => r.style.display = 'none');
 
     if (filtered.length === 0) {
@@ -126,18 +114,14 @@ const PrefixTable = (function () {
 
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     if (currentPage > totalPages) currentPage = totalPages;
-
     const start = (currentPage - 1) * PAGE_SIZE;
     const pageRows = filtered.slice(start, start + PAGE_SIZE);
     pageRows.forEach(r => r.style.display = '');
 
-    if (pageInfo) {
-      pageInfo.textContent = `Showing ${start + 1}–${start + pageRows.length} of ${filtered.length} prefixes`;
-    }
+    if (pageInfo) pageInfo.textContent = `Showing ${start + 1}–${start + pageRows.length} of ${filtered.length} prefixes`;
 
     if (pageNav) {
       pageNav.innerHTML = '';
-
       const prevBtn = document.createElement('button');
       prevBtn.className = 'page-btn';
       prevBtn.textContent = '‹';
@@ -162,14 +146,8 @@ const PrefixTable = (function () {
     }
   }
 
-  function filter() {
-    currentPage = 1;
-    render();
-  }
-
-  function init() {
-    if (document.getElementById('prefix-tbody')) render();
-  }
+  function filter() { currentPage = 1; render(); }
+  function init() { if (document.getElementById('prefix-tbody')) render(); }
 
   return { filter, render, init };
 })();
@@ -181,60 +159,46 @@ function filterPrefixes() {
 /* ============================================================
    SKELETON LOADING HELPERS
 ============================================================ */
-function skeletonRow(cols){
+function skeletonRow(cols) {
   let tds = '';
-  for(let i=0;i<cols;i++){ tds += '<td><div class="skeleton skel-line" style="width:'+(60+Math.random()*30)+'%;"></div></td>'; }
-  return '<tr>'+tds+'</tr>';
+  for (let i = 0; i < cols; i++) { tds += '<td><div class="skeleton skel-line" style="width:' + (60 + Math.random() * 30) + '%;"></div></td>'; }
+  return '<tr>' + tds + '</tr>';
 }
 
 /* ============================================================
-   FORM HELPERS: fee calculators + recipient verification
+   TOASTS
 ============================================================ */
-function fmt(n){ return 'Ar ' + Math.round(n).toLocaleString('en-US'); }
-
-function calcWithdrawalFee(val){
-  const amt = parseFloat(val) || 0;
-  const fee = amt * 0.015;
-  const set = (id,v)=>{ const el=document.getElementById(id); if(el) el.textContent = v; };
-  set('wd-amt-out', fmt(amt));
-  set('wd-fee-out', fmt(fee));
-  set('wd-total-out', fmt(amt+fee));
-  set('wd-modal-amt', fmt(amt));
-  set('wd-modal-fee', fmt(fee));
-  set('wd-modal-total', fmt(amt+fee));
-}
-function calcTransferFee(val){
-  const amt = parseFloat(val) || 0;
-  const fee = amt < 50000 ? 500 : amt * 0.01;
-  const set = (id,v)=>{ const el=document.getElementById(id); if(el) el.textContent = v; };
-  set('tr-amt-out', fmt(amt));
-  set('tr-fee-out', fmt(fee));
-  set('tr-total-out', fmt(amt+fee));
-  set('tr-modal-amt', fmt(amt));
-  set('tr-modal-fee', fmt(fee));
-  set('tr-modal-total', fmt(amt+fee));
-}
-function verifyRecipient(val){
-  const box = document.getElementById('recipient-box');
-  if(!box) return;
-  box.style.display = val.replace(/\s/g,'').length >= 8 ? 'flex' : 'none';
+function showToast(type, title, msg) {
+  const stack = document.getElementById('toast-stack');
+  if (!stack) return;
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.innerHTML = '<svg class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+    (type === 'success' ? '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>' : '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>') +
+    '</svg><div><div class="toast-title">' + title + '</div><div class="toast-msg">' + msg + '</div></div><button class="toast-close" onclick="this.parentElement.remove()">\u2715</button>';
+  stack.appendChild(el);
+  setTimeout(() => { if (el.parentElement) el.remove(); }, 5000);
 }
 
 /* ============================================================
-   LOGIN / LOGOUT (real page redirects)
+   DROPDOWN (header user menu)
 ============================================================ */
-function clientLogin(){
-  window.location.href = 'dashboard.html';
+function toggleDropdown(id) {
+  const el = document.getElementById('dd-' + id);
+  if (el) el.classList.toggle('open');
 }
-function clientLogout(){
-  window.location.href = 'login.html';
-}
+document.addEventListener('click', e => {
+  if (!e.target.closest('.dropdown')) document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('open'));
+});
 
 /* ============================================================
    AUTO-INIT per page (elements are only present on relevant pages)
+   NB: les anciennes fonctions populateAccounts()/populateHistory()
+   ont été retirées : elles n'étaient définies nulle part (ReferenceError
+   garanti dès qu'on ouvrait /operator/accounts). Ces deux pages
+   affichent déjà leurs données côté serveur (PHP), il n'y a donc
+   rien à peupler en JS.
 ============================================================ */
-document.addEventListener('DOMContentLoaded', ()=>{
-  if(document.getElementById('accounts-tbody')) populateAccounts();
-  if(document.getElementById('history-tbody')) populateHistory();
+document.addEventListener('DOMContentLoaded', () => {
   PrefixTable.init();
 });

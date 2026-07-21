@@ -15,18 +15,18 @@ class CreateTypeMouvementTable extends Migration
                 'unsigned'       => true,
                 'auto_increment' => true,
             ],
-            'type' => [
+            'nom' => [
                 'type'       => 'VARCHAR',
                 'constraint' => '100',
                 'unique'     => true,
             ],
         ]);
         $this->forge->addKey('id', true);
-        $this->forge->createTable('typeMouvement');
+        $this->forge->createTable('type_mouvement');
     }
 
     public function down()
     {
-        $this->forge->dropTable('typeMouvement');
+        $this->forge->dropTable('type_mouvement');
     }
 }

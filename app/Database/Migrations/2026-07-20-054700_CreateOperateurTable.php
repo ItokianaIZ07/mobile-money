@@ -15,15 +15,19 @@ class CreateOperateurTable extends Migration
                 'unsigned'       => true,
                 'auto_increment' => true,
             ],
-            'prefix' => [
+            'nom' => [
                 'type'       => 'VARCHAR',
-                'constraint' => '10',
-                'null'       => false,
+                'constraint' => 100,
+                'null'       => true,
             ],
-            'commision' => [
-                'type'       => 'DOUBLE',
-                'default'    => 0.0,
-                'null'       => false,
+            'is_own' => [
+                'type'       => 'BOOLEAN',
+                'default'    => true,
+            ],
+            'commission' => [
+                'type'       => 'DECIMAL',
+                'constraint' => '5,2',
+                'null'       => true,
             ],
         ]);
         $this->forge->addKey('id', true);

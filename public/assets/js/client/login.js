@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", async ()=>{
+document.addEventListener("DOMContentLoaded", async () => {
     const numero = document.querySelector("#numero");
     const logButton = document.querySelector("#log-btn");
     const error = document.querySelector("#numero-error");
@@ -6,10 +6,11 @@ document.addEventListener("DOMContentLoaded", async ()=>{
 
     async function loadPrefixes() {
         try {
-            const response = await fetch("/suffix/list");
-            if (!response.ok) {
-                return;
-            }
+            // IMPORTANT : on ne veut QUE nos propres préfixes ici (033, 037...).
+            // Un numéro appartenant à un autre opérateur (032, 031...) n'a
+            // jamais de compte MoneyLink et ne doit pas pouvoir se connecter.
+            const response = await fetch("/prefix/list-own");
+            if (!response.ok) return;
             const data = await response.json();
             prefixes = Array.isArray(data.prefixes) ? data.prefixes : [];
         } catch (e) {

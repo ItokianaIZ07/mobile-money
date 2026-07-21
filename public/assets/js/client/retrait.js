@@ -16,10 +16,8 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function isFraisValid(){
-    let f = montantFrais.textContent;
-    f = f.substring(3);
-    f = f.replace(/,/g, "");
-    return f !== "" || parseFloat(f) > 0;
+    let f = montantFrais.textContent.substring(3).replace(/,/g, "");
+    return f !== "" && parseFloat(f) > 0;
   }
 
   async function retrait() {
@@ -43,11 +41,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const result = await response.json();
 
     if (!response.ok) {
-      alert("Erreur", result.error ?? result.message);
+      alert(result.message ?? result.error ?? "Une erreur est survenue");
       return;
     }
 
-    alert("Succès", result.message);
+    alert(result.message);
     window.location.reload();
   }
 
@@ -92,10 +90,11 @@ document.addEventListener("DOMContentLoaded", () => {
     montantTotal.textContent = "Ar " + formatMontant(total);
   }
 
-  validBtn.addEventListener("click", ()=>{
-    if(!isFraisValid()){
-        alert("Veuillez entrez un nombre valide pour le retrait");
+  validBtn.addEventListener("click", () => {
+    if (!isFraisValid()) {
+      alert("Veuillez entrer un montant valide pour le retrait");
+      return;
     }
     retrait();
-  })
+  });
 });

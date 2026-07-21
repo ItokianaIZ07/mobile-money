@@ -33,8 +33,8 @@
                         <rect x="3" y="16" width="7" height="5" rx="1.5" />
                     </svg>Dashboard</a>
                 <div class="nav-section-label">Configuration</div>
-                <a class="op-nav-item" href="/operator/prefixes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2">
+                <a class="op-nav-item" href="/operator/prefixes"><svg width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M4 4h16v4H4zM4 12h10v4H4zM4 20h6v0H4z" />
                     </svg>Prefix Management</a>
                 <a class="op-nav-item active" href="/operator/operations"><svg width="18" height="18"
@@ -43,16 +43,16 @@
                         <circle cx="12" cy="12" r="9" />
                     </svg>Operation Types</a>
                 <div class="nav-section-label">Clients</div>
-                <a class="op-nav-item" href="/operator/accounts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2">
+                <a class="op-nav-item" href="/operator/accounts"><svg width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="9" cy="8" r="4" />
                         <path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2" />
                         <circle cx="18" cy="8" r="3" />
                         <path d="M22 21v-1.5a4.5 4.5 0 0 0-3-4.24" />
                     </svg>Client Accounts</a>
                 <div class="nav-section-label">Reports</div>
-                <a class="op-nav-item" href="/operator/revenue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2">
+                <a class="op-nav-item" href="/operator/revenue"><svg width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M3 3v18h18" />
                         <path d="M7 15l4-5 3 3 5-7" />
                     </svg>Revenue Statistics</a>
@@ -138,6 +138,7 @@
                             </div>
                         </div>
                     </div>
+                    <!-- ... même en-tête/sidebar, section active "Operation Types" ... -->
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -153,7 +154,7 @@
                         <tbody>
                             <?php foreach ($bareme as $b): ?>
                                 <tr>
-                                    <td><?= esc($b['type']) ?></td>
+                                    <td><?= esc($b['nom']) ?></td>
                                     <td>Flat</td>
                                     <td>Ar <?= esc($b['frais']) ?></td>
                                     <td>Ar <?= esc($b['montant_min']) ?></td>
@@ -161,84 +162,92 @@
                                     <td><span class="badge badge-success"><span class="badge-dot"></span>Active</span></td>
                                     <td>
                                         <div class="row-actions">
-                                            <button class="btn btn-ghost btn-sm" onclick="openEditModal(
-                                                    <?= $b['id'] ?>,
-                                                    <?= $b['montant_min'] ?>,
-                                                    <?= $b['montant_max'] ?>,
-                                                    <?= $b['frais'] ?>
-                                                    )">
-                                                Edit
-                                            </button>
+                                            <button class="btn btn-ghost btn-sm" onclick="openEditBareme(
+                                <?= $b['id'] ?>,
+                                <?= $b['montant_min'] ?>,
+                                <?= $b['montant_max'] ?>,
+                                <?= $b['frais'] ?>
+                            )">Edit</button>
                                             <a href="<?= base_url('operator/operations/delete/' . $b['id']) ?>"
                                                 class="btn btn-ghost btn-sm" style="color:var(--danger);"
-                                                onclick="return confirm('Supprimer ce barème ?')">
-                                                Delete
-                                            </a>
+                                                onclick="return confirm('Supprimer ce barème ?')">Delete</a>
                                         </div>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
-                    <div class="pagination">
-                        <span class="page-info">Showing 1–4 of 4 operation types</span>
-                        <div class="page-nav"><button class="page-btn" disabled>‹</button><button
-                                class="page-btn active">1</button><button class="page-btn" disabled>›</button></div>
-                    </div>
-                </div>
 
-            </div>
-        </div>
-    </div>
-    <div class="modal-overlay" id="modal-overlay-optype">
-        <div class="modal" id="modal-optype">
-            <form action="<?= base_url('operator/operations/createBareme') ?>" method="post">
-                <div class="modal-header"><span class="title">Add Operation Type</span><button type="button" class="modal-close"
-                        onclick="closeModal('modal-optype')">✕</button></div>
-                <div class="modal-body">
-                    <div class="field"><label class="field-label">Operation name</label><select name="id_type_mouvement" class="select">
-                        <?php foreach ($types as $t): ?>
-                            <option value="<?= $t['id'] ?>"><?= $t['type'] ?></option>
-                        <?php endforeach; ?>
-                        </select></div>
-                    <div class="field"><label class="field-label">Frais</label>
-                        <input class="input" type="number" name="frais" id="" placeholder="Ar 0">
+                    <!-- Modal Add (existant, select corrigé) -->
+                    <div class="modal-overlay" id="modal-overlay-optype">
+                        <div class="modal" id="modal-optype">
+                            <form action="<?= base_url('operator/operations/createBareme') ?>" method="post">
+                                <div class="modal-header"><span class="title">Add Operation Type</span>
+                                    <button type="button" class="modal-close"
+                                        onclick="closeModal('modal-optype')">✕</button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="field">
+                                        <label class="field-label">Operation name</label>
+                                        <select name="id_type_mouvement" class="select">
+                                            <?php foreach ($types as $t): ?>
+                                                <option value="<?= $t['id'] ?>"><?= esc($t['nom']) ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label class="field-label">Frais</label>
+                                        <input class="input" type="number" name="frais" placeholder="Ar 0">
+                                    </div>
+                                    <div class="field-inline">
+                                        <div class="field"><label class="field-label">Fee minimum</label>
+                                            <input name="montant_min" class="input" type="number" placeholder="Ar 0">
+                                        </div>
+                                        <div class="field"><label class="field-label">Fee maximum</label>
+                                            <input name="montant_max" class="input" type="number" placeholder="Ar 0">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline"
+                                        onclick="closeModal('modal-optype')">Cancel</button>
+                                    <button class="btn btn-primary" type="submit">Save</button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-                    <div class="field-inline">
-                        <div class="field"><label class="field-label">Fee minimum</label><input name="montant_min" class="input"
-                                placeholder="Ar 0"></div>
-                        <div class="field"><label class="field-label">Fee maximum</label><input name="montant_max" class="input"
-                                placeholder="Ar 0"></div>
+
+                    <!-- Modal Edit (nouveau, manquait) -->
+                    <div class="modal-overlay" id="modal-overlay-optype-edit">
+                        <div class="modal" id="modal-optype-edit">
+                            <form id="bareme-edit-form" method="post">
+                                <div class="modal-header"><span class="title">Edit Operation Type</span>
+                                    <button type="button" class="modal-close"
+                                        onclick="closeModal('modal-optype-edit')">✕</button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="field-inline">
+                                        <div class="field"><label class="field-label">Fee minimum</label>
+                                            <input name="montant_min" id="edit-montant-min" class="input" type="number">
+                                        </div>
+                                        <div class="field"><label class="field-label">Fee maximum</label>
+                                            <input name="montant_max" id="edit-montant-max" class="input" type="number">
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label class="field-label">Frais</label>
+                                        <input class="input" type="number" name="frais" id="edit-frais">
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-outline"
+                                        onclick="closeModal('modal-optype-edit')">Cancel</button>
+                                    <button class="btn btn-primary" type="submit">Save</button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline" onclick="closeModal('modal-optype')">Cancel</button>
-                    <button class="btn btn-primary" type="submit">Save</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    <div class="modal-overlay" id="modal-overlay-delete-prefix">
-        <div class="modal" id="modal-delete-prefix">
-            <div class="modal-body" style="padding-top:var(--sp-8);">
-                <div class="confirm-icon-wrap" style="background:var(--danger-light);color:var(--danger);">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path
-                            d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6" />
-                    </svg>
-                </div>
-                <div class="card-title" style="font-size:16px;margin-bottom:6px;">Delete this entry?</div>
-                <div class="body-text muted">This action cannot be undone. Any linked records will keep referencing the
-                    deleted entry as archived.</div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-outline" onclick="closeModal('modal-delete-prefix')">Cancel</button>
-                <button class="btn btn-danger"
-                    onclick="closeModal('modal-delete-prefix');showToast('success','Deleted','The entry was removed.')">Delete</button>
-            </div>
-        </div>
-    </div>
-    <script src="<?= base_url('assets/js/app.js') ?>"></script>
+                    <script src="<?= base_url('assets/js/app.js') ?>"></script>
 </body>
 
 </html>

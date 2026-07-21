@@ -8,5 +8,15 @@ class OperateurModel extends Model
 {
     protected $table            = 'operateur';
     protected $primaryKey       = 'id';
-    protected $allowedFields    = ['prefix', 'commision'];
+    protected $useAutoIncrement = true;
+    protected $returnType       = 'array';
+    protected $useSoftDeletes   = false;
+
+    protected $allowedFields = [
+        'nom',
+        'is_own',
+        'commission',
+    ];
+
+    protected $useTimestamps = false;
 }

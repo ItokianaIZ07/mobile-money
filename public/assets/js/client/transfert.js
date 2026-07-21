@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const addPhoneBtn = document.getElementById("add-phone");
 
     const montant = document.getElementById("transfer-amount");
+    const includeRetraitFee = document.getElementById("include-retrait-fee");
 
     const montantOut = document.getElementById("tr-amt-out");
     const fraisOut = document.getElementById("tr-fee-out");
@@ -13,12 +14,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     const validBtn = document.getElementById("valid-btn");
 
     let prefixes = [];
-
-
-    /*
-        Gestion des numéros multiples
-    */
-
     addPhoneBtn.addEventListener("click", () => {
 
         const row = document.createElement("div");
@@ -50,11 +45,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             </button>
 
         `;
-
-
         phoneContainer.appendChild(row);
-
-
 
         row.querySelector(".remove-phone-btn")
         .addEventListener("click", () => {
@@ -71,23 +62,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     async function loadPrefixes() {
 
         try {
-
-            const response = await fetch("/suffix/list");
-
-
+            const response = await fetch("/prefix/list");
             if (!response.ok) {
                 return;
             }
-
-
             const data = await response.json();
-
-
             prefixes = Array.isArray(data.prefixes)
                 ? data.prefixes
                 : [];
-
-
         } catch (e) {
 
             prefixes = [];
@@ -95,12 +77,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
 
     }
-
-
     await loadPrefixes();
-
-
-
     function buildRegex() {
 
         return /^0\d{2}\d{2}\d{3}\d{2}$/;
@@ -114,14 +91,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     function checkNumber(){
-
-
         const regex = buildRegex();
-
-
         let valid = true;
-
-
         getPhoneInputs().forEach(input=>{
 
 
@@ -280,7 +251,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                     numeros:numeros,
 
-                    montant:Number(montantEnvoie)
+                    montant:Number(montantEnvoie),
+
+                    inclureFraisRetrait: includeRetraitFee ? includeRetraitFee.checked : false
                 })
             }
         );

@@ -79,7 +79,7 @@
         <div class="card card-pad">
 
           <div class="field">
-            <label class="field-label">Numéro du destinataire</label>
+            <label class="field-label">Numéro(s) du/des destinataire(s)</label>
 
             <div id="phone-container">
 
@@ -95,6 +95,9 @@
               </div>
 
             </div>
+            <span class="field-hint">
+              Plusieurs numéros : le montant est réparti à parts égales entre chaque destinataire, uniquement s'ils appartiennent au même opérateur.
+            </span>
           </div>
 
 
@@ -118,7 +121,7 @@
           <div class="field">
 
             <label class="field-label">
-              Montant à envoyer
+              Montant total à envoyer
             </label>
 
             <div class="input-suffix-wrap">
@@ -132,6 +135,17 @@
             </div>
 
           </div>
+
+
+          <div class="field-checkbox" style="display:flex;align-items:center;gap:8px;margin-bottom:var(--sp-4);">
+            <input type="checkbox" id="include-retrait-fee">
+            <label for="include-retrait-fee" style="margin:0;">
+              Inclure les frais de retrait du destinataire
+            </label>
+          </div>
+          <span class="field-hint" style="display:block;margin-top:-8px;margin-bottom:var(--sp-4);">
+            Le destinataire pourra retirer la totalité sans frais. Ne s'applique pas si le destinataire est chez un autre opérateur.
+          </span>
 
 
           <button id="valid-btn" class="btn btn-primary btn-block btn-lg">

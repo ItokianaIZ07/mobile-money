@@ -4,7 +4,7 @@ namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
 
-class CreateNumeroPrefixTable extends Migration
+class CreatePrefixTable extends Migration
 {
     public function up()
     {
@@ -20,28 +20,20 @@ class CreateNumeroPrefixTable extends Migration
                 'constraint' => 10,
                 'unique'     => true,
             ],
-            'is_own' => [
-                'type'       => 'BOOLEAN',
-                'default'    => true,
-            ],
-            'nom_operateur' => [
-                'type'       => 'VARCHAR',
-                'constraint' => 100,
-                'null'       => true,
-            ],
-            'commission_pct' => [
-                'type'       => 'DECIMAL',
-                'constraint' => '5,2',
+            'id_operateur' => [
+                'type'       => 'INT',
+                'constraint' => 11,
+                'unsigned'   => true,
                 'null'       => true,
             ],
         ]);
 
         $this->forge->addKey('id', true);
-        $this->forge->createTable('numeroPrefix');
+        $this->forge->createTable('prefix');
     }
 
     public function down()
     {
-        $this->forge->dropTable('numeroPrefix');
+        $this->forge->dropTable('prefix');
     }
 }
